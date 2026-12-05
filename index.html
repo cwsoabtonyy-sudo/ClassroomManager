@@ -1,0 +1,2860 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生命聖殿：體內平衡守護騎士 — HKDSE 生物學第18章 RPG</title>
+<style>
+  :root {
+    --bg-deep: #0b0a10;
+    --stone-dark: #191624;
+    --stone-mid: #272236;
+    --stone-light: #3d3554;
+    --gold-bright: #ffd15c;
+    --gold-mid: #d49b27;
+    --gold-dark: #7a5410;
+    --text-main: #f4efe6;
+    --text-muted: #b3abc4;
+    --hp-green: #38d399;
+    --hp-amber: #fbbf24;
+    --hp-red: #f43f5e;
+    --xp-blue: #38bdf8;
+    --cyan-glow: #22d3ee;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 12px;
+    background: radial-gradient(circle at top, #1d1830 0%, var(--bg-deep) 75%);
+    color: var(--text-main);
+    font-family: "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", monospace, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Retro pixel frame utility */
+  .pixel-frame {
+    background: var(--stone-dark);
+    border: 3px solid var(--gold-mid);
+    box-shadow:
+      inset 0 0 0 3px #0e0c15,
+      inset 0 0 0 5px var(--stone-light),
+      0 6px 0 #07060b,
+      0 10px 24px rgba(0,0,0,0.65);
+    border-radius: 4px;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Top Header */
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--gold-bright);
+    text-shadow: 2px 2px 0 #2b1a04;
+    letter-spacing: 0.5px;
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    background: var(--stone-mid);
+    padding: 2px 8px;
+    border: 1px solid var(--stone-light);
+    border-radius: 3px;
+  }
+
+  .top-metrics {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .setpoint-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #120f1c;
+    padding: 5px 10px;
+    border: 2px solid var(--stone-light);
+  }
+
+  .setpoint-label {
+    font-size: 0.82rem;
+    color: var(--cyan-glow);
+    font-weight: 700;
+  }
+
+  .setpoint-bar-bg {
+    width: 120px;
+    height: 14px;
+    background: #09080f;
+    border: 2px solid #4d4368;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .setpoint-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #06b6d4, #38d399, #ffd15c);
+    transition: width 0.5s ease;
+  }
+
+  .metric-pill {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-main);
+    background: #120f1c;
+    padding: 5px 10px;
+    border: 2px solid var(--stone-light);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .retro-btn {
+    background: linear-gradient(180deg, #4b3f6b 0%, #2c2442 100%);
+    color: var(--text-main);
+    border: 2px solid var(--gold-mid);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 3px 0 #140f20;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.08s, filter 0.12s;
+  }
+
+  .retro-btn:hover {
+    filter: brightness(1.15);
+  }
+
+  .retro-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #140f20;
+  }
+
+  .retro-btn.primary {
+    background: linear-gradient(180deg, #e0a82e 0%, #a86f12 100%);
+    color: #1c1202;
+    border-color: #ffe38f;
+  }
+
+  .retro-btn.danger {
+    background: linear-gradient(180deg, #9f2d42 0%, #631927 100%);
+    border-color: #fda4af;
+  }
+
+  .retro-btn.small {
+    padding: 4px 8px;
+    font-size: 0.78rem;
+  }
+
+  /* Main Layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 920px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Left Sidebar */
+  .sidebar {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hero-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #120f1c;
+    padding: 8px;
+    border: 2px solid var(--stone-light);
+  }
+
+  .hero-avatar {
+    width: 52px;
+    height: 52px;
+    background: #1b172a;
+    border: 2px solid var(--gold-mid);
+    image-rendering: pixelated;
+    flex-shrink: 0;
+  }
+
+  .hero-name {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--gold-bright);
+  }
+
+  .hero-level {
+    font-size: 0.78rem;
+    color: var(--cyan-glow);
+    margin-top: 2px;
+  }
+
+  .stat-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #120f1c;
+    padding: 8px 10px;
+    border: 2px solid var(--stone-light);
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 12px;
+    background: #07060b;
+    border: 2px solid #4a4063;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  .atk-badge {
+    margin-top: 2px;
+    font-size: 0.78rem;
+    color: #fcd34d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .buff-tag {
+    background: #7c2d12;
+    border: 1px solid #fb923c;
+    color: #ffedd5;
+    padding: 1px 6px;
+    font-size: 0.72rem;
+    animation: pulseGlow 1s infinite alternate;
+  }
+
+  @keyframes pulseGlow {
+    from { filter: brightness(1); }
+    to { filter: brightness(1.35); }
+  }
+
+  .section-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--gold-bright);
+    border-bottom: 2px solid var(--stone-light);
+    padding-bottom: 3px;
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .zone-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .zone-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.77rem;
+    padding: 5px 7px;
+    background: #120f1c;
+    border: 1px solid var(--stone-light);
+  }
+
+  .zone-item.cleared {
+    border-color: #10b981;
+    background: #0c221d;
+  }
+
+  .zone-status {
+    font-weight: 800;
+    font-size: 0.72rem;
+    padding: 1px 5px;
+  }
+
+  .status-chaos {
+    background: #4c1121;
+    color: #fda4af;
+    border: 1px solid #f43f5e;
+  }
+
+  .status-balanced {
+    background: #064e3b;
+    color: #6ee7b7;
+    border: 1px solid #10b981;
+  }
+
+  .inventory-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .item-card {
+    background: #120f1c;
+    border: 1px solid var(--stone-light);
+    padding: 6px 8px;
+    font-size: 0.76rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .item-card.owned {
+    border-color: var(--gold-mid);
+    background: #1d1829;
+  }
+
+  .item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+    color: var(--gold-bright);
+  }
+
+  .item-desc {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    line-height: 1.3;
+  }
+
+  .controls-hint {
+    margin-top: auto;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    background: #100d18;
+    padding: 7px 9px;
+    border: 1px dashed var(--stone-light);
+    line-height: 1.45;
+  }
+
+  kbd {
+    background: var(--stone-mid);
+    border: 1px solid var(--gold-dark);
+    color: var(--gold-bright);
+    padding: 1px 4px;
+    font-size: 0.72rem;
+    font-family: monospace;
+  }
+
+  /* Game Stage */
+  .stage-wrap {
+    position: relative;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 560px;
+  }
+
+  .canvas-container {
+    position: relative;
+    width: 100%;
+    max-width: 768px;
+    aspect-ratio: 768 / 544;
+    background: #07060b;
+    border: 3px solid #09080f;
+    overflow: hidden;
+  }
+
+  #gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  .zone-banner {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(15, 12, 24, 0.88);
+    border: 2px solid var(--gold-mid);
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* Touch / Classroom D-Pad Bar */
+  .touch-bar {
+    width: 100%;
+    max-width: 768px;
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .dpad-mini {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  /* Overlays inside canvas-container */
+  .overlay-layer {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 8, 16, 0.92);
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    padding: 14px;
+    overflow-y: auto;
+  }
+
+  .overlay-layer.active {
+    display: flex;
+  }
+
+  /* Title Screen Overlay */
+  .title-screen {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: radial-gradient(circle at center, rgba(35, 25, 62, 0.95) 0%, rgba(9, 8, 15, 0.98) 100%);
+    gap: 14px;
+  }
+
+  .title-logo {
+    font-size: 1.9rem;
+    font-weight: 900;
+    color: var(--gold-bright);
+    text-shadow: 3px 3px 0 #3f2205, 0 0 18px rgba(255, 209, 92, 0.35);
+    line-height: 1.25;
+  }
+
+  .title-sub {
+    font-size: 0.95rem;
+    color: var(--cyan-glow);
+    font-weight: 700;
+  }
+
+  .title-desc {
+    max-width: 520px;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--text-main);
+    background: rgba(25, 22, 36, 0.85);
+    border: 2px solid var(--stone-light);
+    padding: 12px 16px;
+  }
+
+  /* Dialogue Box */
+  .dialogue-overlay {
+    justify-content: flex-end;
+    background: rgba(8, 6, 14, 0.55);
+    padding: 16px;
+  }
+
+  .dialogue-box {
+    background: #14111f;
+    border: 3px solid var(--gold-bright);
+    box-shadow: inset 0 0 0 3px #09070e, 0 8px 20px rgba(0,0,0,0.8);
+    padding: 14px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .portrait-canvas {
+    width: 72px;
+    height: 72px;
+    background: #1f1a30;
+    border: 2px solid var(--gold-mid);
+    image-rendering: pixelated;
+    flex-shrink: 0;
+  }
+
+  .dialogue-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .speaker-name {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--gold-bright);
+  }
+
+  .dialogue-text {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    min-height: 52px;
+    color: var(--text-main);
+  }
+
+  .dialogue-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Battle Overlay */
+  .battle-overlay {
+    padding: 10px 12px;
+    gap: 8px;
+    background: #0e0c18;
+  }
+
+  .battle-arena {
+    position: relative;
+    width: 100%;
+    height: 175px;
+    border: 2px solid var(--gold-mid);
+    background: #141122;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  #battleCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .battle-hud {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    gap: 12px;
+  }
+
+  .fighter-hud {
+    background: rgba(14, 11, 22, 0.88);
+    border: 2px solid var(--stone-light);
+    padding: 5px 9px;
+    width: 215px;
+  }
+
+  .fighter-hud.boss {
+    border-color: #f43f5e;
+  }
+
+  .fighter-name {
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3px;
+  }
+
+  .question-panel {
+    flex: 1;
+    background: #171426;
+    border: 2px solid var(--gold-mid);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--cyan-glow);
+    font-weight: 700;
+  }
+
+  .q-body-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .q-text {
+    flex: 1;
+    font-size: 0.92rem;
+    line-height: 1.48;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .q-graph-box {
+    flex-shrink: 0;
+    background: #0c0a14;
+    border: 2px solid var(--stone-light);
+    padding: 4px;
+  }
+
+  .q-graph-canvas {
+    display: block;
+    width: 240px;
+    height: 138px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  @media (max-width: 680px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .q-body-row { flex-direction: column; }
+  }
+
+  .option-btn {
+    text-align: left;
+    background: #231e36;
+    border: 2px solid #4d436b;
+    color: var(--text-main);
+    padding: 8px 10px;
+    font-size: 0.83rem;
+    line-height: 1.38;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    gap: 7px;
+    align-items: flex-start;
+    transition: background 0.12s, border-color 0.12s;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: #322a4d;
+    border-color: var(--gold-bright);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .option-btn.correct {
+    background: #064e3b;
+    border-color: #34d399;
+    color: #ecfdf5;
+  }
+
+  .option-btn.wrong {
+    background: #5b1323;
+    border-color: #fb7185;
+    color: #ffe4e6;
+  }
+
+  .opt-key {
+    font-weight: 800;
+    color: var(--gold-bright);
+    flex-shrink: 0;
+  }
+
+  .feedback-box {
+    padding: 8px 10px;
+    border: 2px solid;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .feedback-box.show {
+    display: flex;
+  }
+
+  .feedback-box.ok {
+    background: rgba(6, 78, 59, 0.75);
+    border-color: #34d399;
+    color: #d1fae5;
+  }
+
+  .feedback-box.fail {
+    background: rgba(127, 29, 29, 0.75);
+    border-color: #f87171;
+    color: #fee2e2;
+  }
+
+  /* Modal / Loot / Summary Overlay */
+  .modal-center {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: rgba(8, 6, 14, 0.9);
+  }
+
+  .modal-card {
+    max-width: 520px;
+    width: 92%;
+    background: #181426;
+    border: 3px solid var(--gold-bright);
+    box-shadow: inset 0 0 0 3px #0b0912, 0 12px 30px rgba(0,0,0,0.85);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .modal-title {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--gold-bright);
+  }
+
+  .modal-body {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-main);
+  }
+
+  .summary-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 4px 0;
+  }
+
+  .summary-box {
+    background: #100d1a;
+    border: 2px solid var(--stone-light);
+    padding: 8px;
+  }
+
+  .summary-num {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--cyan-glow);
+  }
+
+  .summary-lbl {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  #victoryFxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Top HUD -->
+  <header class="top-bar pixel-frame">
+    <div class="brand">
+      <div class="brand-title">⚔️ 生命聖殿：體內平衡守護騎士</div>
+      <span class="brand-sub">HKDSE 生物 Ch.18</span>
+    </div>
+
+    <div class="top-metrics">
+      <div class="setpoint-wrap" title="擊敗四大區域守衛以恢復體內平衡">
+        <span class="setpoint-label">平衡值 (Set Point)</span>
+        <div class="setpoint-bar-bg">
+          <div class="setpoint-bar-fill" id="setpointFill"></div>
+        </div>
+        <span id="setpointText" style="font-size:0.82rem;font-weight:800;">0%</span>
+      </div>
+      <div class="metric-pill" id="timerDisplay">⏱ 00:00</div>
+      <div class="metric-pill" id="scoreDisplay">⭐ 得分: 0</div>
+    </div>
+
+    <div class="top-actions">
+      <button class="retro-btn" id="soundToggleBtn" onclick="game.toggleSound()">🔊 音效: 開</button>
+      <button class="retro-btn danger" onclick="game.confirmRestart()">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="main-grid">
+    <!-- Left Status & Inventory Sidebar -->
+    <aside class="sidebar pixel-frame">
+      <div class="hero-card">
+        <canvas id="heroAvatarCanvas" class="hero-avatar" width="32" height="32"></canvas>
+        <div>
+          <div class="hero-name">體內平衡守護騎士</div>
+          <div class="hero-level" id="heroLevelText">Lv.1 聖殿見習生</div>
+        </div>
+      </div>
+
+      <div class="stat-group">
+        <div class="stat-row">
+          <span>❤️ 生命值 (HP)</span>
+          <span id="hpText">100 / 100</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="hpBar" style="width:100%;background:var(--hp-green);"></div>
+        </div>
+
+        <div class="stat-row" style="margin-top:4px;">
+          <span>✨ 經驗值 (XP)</span>
+          <span id="xpText">0 / 100</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="xpBar" style="width:0%;background:var(--xp-blue);"></div>
+        </div>
+
+        <div class="atk-badge">
+          <span>🗡️ 負反饋之劍：<strong id="atkText">100</strong></span>
+          <span class="buff-tag" id="doubleBuffTag" style="display:none;">⚡ 雙倍蓄力</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">🏰 四大區域參數狀態</div>
+        <div class="zone-list" id="zoneStatusList">
+          <div class="zone-item" id="zBadge0"><span>1. 生命之泉 (滲透/水勢)</span><span class="zone-status status-chaos">失衡</span></div>
+          <div class="zone-item" id="zBadge1"><span>2. 熔爐大廳 (體溫/反饋)</span><span class="zone-status status-chaos">失衡</span></div>
+          <div class="zone-item" id="zBadge2"><span>3. 胰島聖壇 (血糖調節)</span><span class="zone-status status-chaos">失衡</span></div>
+          <div class="zone-item" id="zBadge3"><span>4. 暗影迷宮 (糖耐量)</span><span class="zone-status status-chaos">失衡</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">🎒 聖殿寶物欄</div>
+        <div class="inventory-list" id="inventoryList">
+          <div class="item-card" id="itemEmptyHint">
+            <div class="item-desc">尚未獲得寶物。擊敗區域怪物開啟寶箱即可獲得強化道具！</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-hint">
+        <div><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> 移動騎士</div>
+        <div><kbd>Space</kbd> / <kbd>Enter</kbd> 挑戰怪物 / 對話</div>
+        <div>戰鬥中可用 <kbd>1</kbd>-<kbd>4</kbd> 快速作答</div>
+      </div>
+    </aside>
+
+    <!-- Right Game Canvas & Overlays -->
+    <main class="stage-wrap pixel-frame">
+      <div class="canvas-container">
+        <canvas id="gameCanvas" width="768" height="544"></canvas>
+        <div class="zone-banner" id="zoneBanner">📍 中央庭院 — 負反饋廣場</div>
+
+        <!-- 1. Title Screen -->
+        <div class="overlay-layer title-screen active" id="titleOverlay">
+          <canvas id="titleEmblemCanvas" width="96" height="96" style="image-rendering:pixelated;"></canvas>
+          <div class="title-logo">生命聖殿：體內平衡守護騎士</div>
+          <div class="title-sub">16-Bit 奇幻生物 RPG × HKDSE 第18章複習挑戰</div>
+          <div class="title-desc">
+            黑暗魔王<strong>「失衡之王」</strong>粉碎了生命聖殿的「負反饋結界」！<br>
+            四大生理參數——<strong>滲透與水勢、體溫調節、血糖平衡、葡萄糖耐量</strong>全面失控！<br>
+            請揮動<strong>「負反饋之劍」</strong>，探索聖殿四境，以精準的 DSE 生物學知識擊敗守關怪物，讓聖殿回復至<strong>調定點 (Set Point)</strong>！
+          </div>
+          <button class="retro-btn primary" style="font-size:1.05rem;padding:10px 26px;" onclick="game.startGame()">
+            ⚔️ 踏入生命聖殿 (Start)
+          </button>
+        </div>
+
+        <!-- 2. Dialogue Overlay (Intro & NPCs) -->
+        <div class="overlay-layer dialogue-overlay" id="dialogueOverlay">
+          <div class="dialogue-box">
+            <canvas id="portraitCanvas" class="portrait-canvas" width="32" height="32"></canvas>
+            <div class="dialogue-content">
+              <div class="speaker-name" id="speakerName">聖殿長老</div>
+              <div class="dialogue-text" id="dialogueText"></div>
+              <div class="dialogue-footer">
+                <button class="retro-btn small" id="skipDialogueBtn" onclick="game.skipDialogue()" style="display:none;">跳過劇情</button>
+                <button class="retro-btn primary small" onclick="game.advanceDialogue()">繼續 [Space / Enter]</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Battle Overlay -->
+        <div class="overlay-layer battle-overlay" id="battleOverlay">
+          <div class="battle-arena">
+            <canvas id="battleCanvas" width="740" height="175"></canvas>
+            <div class="battle-hud">
+              <div class="fighter-hud">
+                <div class="fighter-name"><span>🛡️ 守護騎士</span><span id="battlePlayerHpTxt">100/100</span></div>
+                <div class="bar-track"><div class="bar-fill" id="battlePlayerHpBar" style="width:100%;background:var(--hp-green);"></div></div>
+              </div>
+              <div class="fighter-hud boss">
+                <div class="fighter-name"><span id="battleBossName">👾 怪物</span><span id="battleBossHpTxt">300/300</span></div>
+                <div class="bar-track"><div class="bar-fill" id="battleBossHpBar" style="width:100%;background:var(--hp-red);"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="question-panel">
+            <div class="q-header">
+              <span id="qAttackTitle">⚡ 怪物發動「失衡攻擊」！請選擇正確生物學應對：</span>
+              <span id="qTopicTag">考點：體內平衡</span>
+            </div>
+            <div class="q-body-row">
+              <div class="q-text" id="qText">題目載入中...</div>
+              <div class="q-graph-box" id="qGraphBox" style="display:none;">
+                <canvas id="qGraphCanvas" class="q-graph-canvas" width="240" height="138"></canvas>
+              </div>
+            </div>
+            <div class="options-grid" id="optionsGrid"></div>
+            <div class="feedback-box" id="feedbackBox">
+              <div id="feedbackMsg"></div>
+              <button class="retro-btn primary small" id="nextTurnBtn" onclick="game.nextBattleStep()">繼續 [Space]</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Loot / Emergency / Victory Summary Modal -->
+        <div class="overlay-layer modal-center" id="modalOverlay">
+          <canvas id="victoryFxCanvas" width="768" height="544"></canvas>
+          <div class="modal-card">
+            <canvas id="modalIconCanvas" width="64" height="64" style="image-rendering:pixelated;"></canvas>
+            <div class="modal-title" id="modalTitle">獲得寶物！</div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="summary-stats" id="summaryStats" style="display:none;">
+              <div class="summary-box">
+                <div class="summary-num" id="sumTime">00:00</div>
+                <div class="summary-lbl">通關時間</div>
+              </div>
+              <div class="summary-box">
+                <div class="summary-num" id="sumScore">0</div>
+                <div class="summary-lbl">總得分</div>
+              </div>
+              <div class="summary-box">
+                <div class="summary-num" id="sumAccuracy">100%</div>
+                <div class="summary-lbl">答對率</div>
+              </div>
+            </div>
+            <button class="retro-btn primary" id="modalConfirmBtn" onclick="game.closeModal()">繼續冒險 [Space]</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classroom Quick Action / Touch Pad -->
+      <div class="touch-bar">
+        <div id="nearbyPromptText">💡 提示：前往四個角落區域，靠近守關怪物按 Space 或點擊「互動」開始戰鬥！</div>
+        <div class="dpad-mini">
+          <button class="retro-btn small" onmousedown="game.setVirtualKey('ArrowLeft',true)" onmouseup="game.setVirtualKey('ArrowLeft',false)" onmouseleave="game.setVirtualKey('ArrowLeft',false)" ontouchstart="game.setVirtualKey('ArrowLeft',true)" ontouchend="game.setVirtualKey('ArrowLeft',false)">◀</button>
+          <button class="retro-btn small" onmousedown="game.setVirtualKey('ArrowUp',true)" onmouseup="game.setVirtualKey('ArrowUp',false)" onmouseleave="game.setVirtualKey('ArrowUp',false)" ontouchstart="game.setVirtualKey('ArrowUp',true)" ontouchend="game.setVirtualKey('ArrowUp',false)">▲</button>
+          <button class="retro-btn small" onmousedown="game.setVirtualKey('ArrowDown',true)" onmouseup="game.setVirtualKey('ArrowDown',false)" onmouseleave="game.setVirtualKey('ArrowDown',false)" ontouchstart="game.setVirtualKey('ArrowDown',true)" ontouchend="game.setVirtualKey('ArrowDown',false)">▼</button>
+          <button class="retro-btn small" onmousedown="game.setVirtualKey('ArrowRight',true)" onmouseup="game.setVirtualKey('ArrowRight',false)" onmouseleave="game.setVirtualKey('ArrowRight',false)" ontouchstart="game.setVirtualKey('ArrowRight',true)" ontouchend="game.setVirtualKey('ArrowRight',false)">▶</button>
+          <button class="retro-btn primary small" onclick="game.triggerInteract()">⚔️ 互動 / 戰鬥</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+ * 1. WEB AUDIO API 8-BIT SYNTHESIZER (Zero external audio files)
+ * ============================================================================ */
+class SoundEngine {
+  constructor() {
+    this.enabled = true;
+    this.ctx = null;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  playTone(freq, duration, type = 'square', gainVal = 0.08, delay = 0, slideTo = null) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+    }
+
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  playNoise(duration = 0.35, gainVal = 0.14) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const sampleRate = this.ctx.sampleRate;
+    const bufferSize = Math.floor(sampleRate * duration);
+    const buffer = this.ctx.createBuffer(1, bufferSize, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(900, this.ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + duration);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start();
+  }
+
+  typewriter() { this.playTone(580 + Math.random() * 140, 0.03, 'square', 0.03); }
+  step() { this.playTone(130, 0.04, 'triangle', 0.025, 0, 80); }
+  interact() {
+    this.playTone(523.25, 0.07, 'square', 0.06, 0);
+    this.playTone(783.99, 0.1, 'square', 0.06, 0.06);
+  }
+  encounter() {
+    [330, 392, 494, 659, 587, 784].forEach((f, i) => {
+      this.playTone(f, 0.09, 'sawtooth', 0.06, i * 0.06);
+    });
+  }
+  slash() {
+    this.playTone(880, 0.12, 'sawtooth', 0.09, 0, 220);
+    this.playTone(523.25, 0.1, 'square', 0.07, 0.1);
+    this.playTone(659.25, 0.1, 'square', 0.07, 0.18);
+    this.playTone(783.99, 0.18, 'square', 0.08, 0.26);
+  }
+  wrong() {
+    this.playTone(180, 0.16, 'sawtooth', 0.1, 0, 110);
+    this.playTone(130, 0.25, 'square', 0.09, 0.14, 75);
+  }
+  explode() {
+    this.playNoise(0.5, 0.16);
+    this.playTone(300, 0.45, 'sawtooth', 0.08, 0, 45);
+  }
+  loot() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this.playTone(f, 0.16, 'square', 0.08, i * 0.1);
+    });
+  }
+  heal() {
+    [440, 554.37, 659.25, 880].forEach((f, i) => {
+      this.playTone(f, 0.12, 'triangle', 0.09, i * 0.07);
+    });
+  }
+  victory() {
+    const notes = [
+      [523.25, 0.14, 0], [523.25, 0.14, 0.15], [523.25, 0.14, 0.3],
+      [659.25, 0.3, 0.45], [587.33, 0.15, 0.78], [659.25, 0.18, 0.95], [783.99, 0.45, 1.15]
+    ];
+    notes.forEach(([f, d, t]) => this.playTone(f, d, 'square', 0.08, t));
+  }
+}
+
+/* ============================================================================
+ * 2. PIXEL ART SPRITE DEFINITIONS (Drawn dynamically onto Canvas)
+ * ============================================================================ */
+const SPRITES = {
+  knightDown: [
+    '....YYYY....',
+    '...YYYYYY...',
+    '...SSSSSS...',
+    '..SBKKKKBS..',
+    '..SSSSSSSS..',
+    '..BBBBBBBB..',
+    '.GBBGGGGGBG.',
+    '.GBBGGGGGBG.',
+    '..BBBBBBBB..',
+    '...BB..BB...',
+    '...KK..KK...',
+    '..DDD..DDD..'
+  ],
+  knightDownWalk: [
+    '....YYYY....',
+    '...YYYYYY...',
+    '...SSSSSS...',
+    '..SBKKKKBS..',
+    '..SSSSSSSS..',
+    '..BBBBBBBB..',
+    '.GBBGGGGGBG.',
+    '.GBBGGGGGBG.',
+    '..BBBBBBBB..',
+    '..BB....BB..',
+    '.KK......KK.',
+    '.DD......DD.'
+  ],
+  knightUp: [
+    '....YYYY....',
+    '...YYYYYY...',
+    '...BBBBBB...',
+    '..BBBBBBBB..',
+    '..BBBBBBBB..',
+    '..RRRRRRRR..',
+    '.GRRRRRRRRG.',
+    '.GRRRRRRRRG.',
+    '..RRRRRRRR..',
+    '...BB..BB...',
+    '...KK..KK...',
+    '..DDD..DDD..'
+  ],
+  knightSide: [
+    '....YYYY....',
+    '...YYYYYY...',
+    '...SSSSSS...',
+    '...SBKKSS...',
+    '...SSSSSS...',
+    '..BBBBBBB...',
+    '..BGGGGGBC..',
+    '..BGGGGGBCC.',
+    '..BBBBBBB.C.',
+    '...BB..BB...',
+    '...KK..KK...',
+    '..DDD..DDD..'
+  ],
+  elder: [
+    '....WWWW....',
+    '...WWWWWW...',
+    '...SSSSSS...',
+    '..SBKWWKBS..',
+    '..WWWWWWWW..',
+    '..PPPPPPPP..',
+    '.GPPPPPPPPG.',
+    '.PPPPPPPPPP.',
+    '..PPPPPPPP..',
+    '..PPPPPPPP..',
+    '...KK..KK...',
+    '..DDD..DDD..'
+  ],
+  // Zone 1: 高滲透壓水怪 (Osmotic Slime-Hydra)
+  boss0: [
+    '....CCCC....',
+    '..CCCCCCCC..',
+    '.CCWWWWWWCC.',
+    '.CCBBBBBBCC.',
+    'CCBWKCCKWBCC',
+    'CCBBBBBBBBCC',
+    'CCBBWWWWBBCC',
+    'CCCCCCCCCCCC',
+    '.CCBBCCBBCC.',
+    '.C..CCCC..C.',
+    'C..C....C..C',
+    '............'
+  ],
+  // Zone 2: 寒冰與烈焰雙頭龍 (Frost-Flame Two-Headed Dragon)
+  boss1: [
+    '.CC......RR.',
+    'CCWC....RRYR',
+    'CCKC....RRKR',
+    '.CC..PP..RR.',
+    '..CCPPPPPR..',
+    '.PPPPPPPPPP.',
+    'PPPPYPPYPPPP',
+    'PP.PPPPPP.PP',
+    '...PPPPPP...',
+    '..PP....PP..',
+    '.DD......DD.',
+    '............'
+  ],
+  // Zone 3: 高血糖史萊姆王 (Hyperglycaemic Slime King)
+  boss2: [
+    '...Y.YY.Y...',
+    '...YYYYYY...',
+    '..GGGGGGGG..',
+    '.GGGGGGGGGG.',
+    '.GGWWGGWWGG.',
+    'GGGWKGGKWGGG',
+    'GGGGGGGGGGGG',
+    'GGGYGGGGYGGG',
+    'GGGGGGGGGGGG',
+    '.GGGGGGGGGG.',
+    '..GGGGGGGG..',
+    '............'
+  ],
+  // Zone 4: 糖尿病魔導士 (Diabetes Archmage)
+  boss3: [
+    '....VVVV....',
+    '...VVVVVV...',
+    '..VVKKKKVV..',
+    '..VKMMMKMV..',
+    '...VKKKKV...',
+    '..VVGGGGVV..',
+    '.CVVVVVVVVC.',
+    'C.VVVVVVVV.C',
+    '..VVVVVVVV..',
+    '..VVVVVVVV..',
+    '...DD..DD...',
+    '............'
+  ],
+  lordImbalance: [
+    '.R..KKKK..R.',
+    'RR.KKKKKK.RR',
+    '.KKKKKKKKKK.',
+    '..KKRKKRKK..',
+    '..KKKKKKKK..',
+    '.VVVVKKVVVV.',
+    'VVVVVKKVVVVV',
+    'VV.VVVVVV.VV',
+    '...VVVVVV...',
+    '..VV....VV..',
+    '.KK......KK.',
+    '............'
+  ]
+};
+
+const PALETTE = {
+  Y: '#ffd15c', // Gold
+  S: '#fcd3a1', // Skin
+  K: '#12101a', // Dark black/outline
+  B: '#3b82f6', // Knight blue armor
+  G: '#10b981', // Emerald / Slime gold-amber override in boss2
+  R: '#ef4444', // Crimson / Flame
+  D: '#574233', // Boots / Dark brown
+  C: '#22d3ee', // Cyan magic / Ice / Sword
+  W: '#f8fafc', // White
+  P: '#8b5cf6', // Purple robe / Dragon body
+  V: '#4c1d95', // Deep violet
+  M: '#f43f5e'  // Magenta eyes
+};
+
+function drawPixelSprite(ctx, grid, x, y, pixelSize, flipX = false, customOverrides = null, flashWhite = false) {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const ch = grid[r][c];
+      if (ch === '.') continue;
+      let color = (customOverrides && customOverrides[ch]) || PALETTE[ch] || '#ffffff';
+      if (flashWhite) color = '#ffffff';
+      ctx.fillStyle = color;
+      const drawCol = flipX ? (cols - 1 - c) : c;
+      ctx.fillRect(Math.floor(x + drawCol * pixelSize), Math.floor(y + r * pixelSize), Math.ceil(pixelSize), Math.ceil(pixelSize));
+    }
+  }
+}
+
+/* ============================================================================
+ * 3. HKDSE CHAPTER 18 QUESTION BANK (16 Questions, 4 per Zone)
+ * ============================================================================ */
+const QUESTION_BANK = {
+  0: [ // 區域一：生命之泉（體內平衡定義、組織液與水勢、含水量與氣體成分）
+    {
+      topic: '體內平衡與內在環境 (p.2, p.18)',
+      text: '【滲透壓衝擊】生命之泉的水勢正在急劇變化！維持「體內平衡」是保持生物的「內在環境」穩定。人體的內在環境是指甚麼？',
+      options: [
+        '細胞內的細胞質',
+        '細胞周圍的組織液和血液',
+        '肺泡氣囊內的空氣',
+        '消化道管腔內的消化液'
+      ],
+      correct: 1,
+      explain: '✅ 考點解析：人體的「內在環境」指細胞周圍的「組織液和血液」(p.2)，確保細胞處於合適和穩定的環境正常運作。',
+      wrongHint: '❌ 提示：細胞質屬於細胞內部，氣囊空氣及消化道管腔屬於體外延伸環境；體內平衡穩定的對象是細胞周圍的組織液和血液！'
+    },
+    {
+      topic: '血液含水量與滲透 (p.3)',
+      text: '【水勢失衡波】高滲透壓水怪令血液含水量過高！若血液含水量大幅上升，會對人體細胞造成甚麼直接影響？',
+      options: [
+        '組織液水勢上升，過多水份藉滲透進入細胞，導致細胞爆破',
+        '組織液水勢下降，過多水份藉滲透離開細胞，導致細胞爆破',
+        '組織液水勢上升，水份藉主動轉運離開細胞，減慢新陳代謝',
+        '組織液水勢不變，僅細胞內的氧含量下降'
+      ],
+      correct: 0,
+      explain: '✅ 考點解析：血液含水量高會提升組織液水勢，使太多水份藉滲透進入動物細胞，導致細胞爆破(p.3)。人體水份調節主要由腎負責。',
+      wrongHint: '❌ 提示：想一想滲透作用的方向！血液含水量增加 → 組織液水勢「上升」（高於細胞內），水會從高水勢流向低水勢！'
+    },
+    {
+      topic: '糖原與水勢關係 (p.3, p.7, p.16)',
+      text: '【水勢穩壓陣】與葡萄糖相比，人體把過剩葡萄糖轉化為「糖原」儲存有甚麼重要性？保持血糖穩定又如何保護水勢？',
+      options: [
+        '葡萄糖不溶於水；糖原可溶於水並提高細胞水勢',
+        '葡萄糖可溶於水並降低血液及組織液水勢；糖原不溶於水，不會影響細胞的水勢',
+        '糖原能催化腎臟排出多餘水份，避免組織液水勢過高',
+        '葡萄糖會直接破壞細胞膜上的磷脂雙層'
+      ],
+      correct: 1,
+      explain: '✅ 考點解析：葡萄糖溶於水會降低溶液水勢；而糖原不溶於水，作為能量儲備不會影響細胞水勢(p.3, p.16)。',
+      wrongHint: '❌ 提示：溶質溶於水會「降低」溶液水勢！如果細胞儲存大量可溶葡萄糖，水份便會不斷滲透進入細胞。'
+    },
+    {
+      topic: '血液氣體成分與 pH 值 (p.3)',
+      text: '【酸鹼失調波】水中溶解了大量二氧化碳！在人體內，為何必須透過呼吸系統和循環系統調節血液的二氧化碳含量？',
+      options: [
+        '二氧化碳是進行呼吸作用分解葡萄糖的必需原料',
+        '二氧化碳溶於血液會提高血液的 pH 值，令細胞爆破',
+        '二氧化碳溶於血液會降低血液和組織液的 pH 值，影響酶活性',
+        '二氧化碳能直接刺激胰島素分泌以降低血糖'
+      ],
+      correct: 2,
+      explain: '✅ 考點解析：二氧化碳在血液溶解時會降低血液及組織液的 pH 值。由於酶只能在狹窄的 pH 值範圍內有效運作，保持二氧化碳穩定對維持酶活性十分重要(p.3)。',
+      wrongHint: '❌ 提示：二氧化碳是呼吸作用的廢物，溶解於水呈酸性，會「降低」血液與組織液的 pH 值，進而影響酶的運作！'
+    }
+  ],
+  1: [ // 區域二：熔爐大廳（體溫調節、酶活性與代謝率、負反饋機制）
+    {
+      topic: '體溫穩定的重要性 (p.2, p.4)',
+      text: '【冰火雙重吐息】寒冰與烈焰雙頭龍試圖改變聖殿溫度！下列哪項是有關體內平衡保持體溫穩定的最佳敍述？',
+      options: [
+        '把體溫永遠保持在高於外在環境溫度的水平',
+        '無論在任何外在環境溫度下把體溫保持穩定（約 37 °C），以維持酶活性和代謝率',
+        '把體溫保持在與外在環境溫度相同的水平，節省能量',
+        '使流汗量與顫抖產熱量在任何時候都完全相等'
+      ],
+      correct: 1,
+      explain: '✅ 考點解析：體內酶只能在狹窄的溫度範圍（約 37 °C）有效運作，因此不論外在環境溫度如何，穩定體溫可維持酶活性和代謝率(p.2, p.4 Q1)。',
+      wrongHint: '❌ 提示：體內平衡並非固定「高於」外溫（例如炎夏時外溫可能超過 37 °C！），而是保持在穩定水平以確保酶有效運作。'
+    },
+    {
+      topic: '負反饋機制的波幅特徵 (p.5, p.18)',
+      text: '【結界波長解析】雙頭龍打亂了調定點曲線！下圖哪條線圖（A 至 D）正確顯示由「負反饋機制」調節的參數水平變化？',
+      graph: 'negFeedback',
+      options: [
+        '線圖 A：參數偏離調定點後一直維持在上方不再回落',
+        '線圖 B：參數受刺激後持續大幅上升遠離調定點',
+        '線圖 C：參數水平在調定點上限與下限之間出現波幅',
+        '線圖 D：參數水平保持一條完全恆定不變的水平直線'
+      ],
+      correct: 2,
+      explain: '✅ 考點解析：負反饋機制引發相反反應抵消變化，使參數趨近調定點。當達致體內平衡時，參數會在調定點上下限範圍內「出現波幅」，而非絕對恆定(p.5 圖18.3)。',
+      wrongHint: '❌ 提示：身體探測到偏離後才作出相反反應修正，因此參數不會是一條絕對直線，而是圍繞「調定點」上下波動！'
+    },
+    {
+      topic: '負反饋機制組成部分 (p.5, p.7, p.23)',
+      text: '【反饋迴路衝擊】下列哪項有關體內平衡「負反饋機制」的敍述是正確的？',
+      options: [
+        '以負反饋機制運作的體內平衡未必涉及「腦」作為控制中心',
+        '正反饋機制（如分娩）與負反饋機制一樣，旨在抵消參數變化',
+        '感受器在負反饋機制中直接負責產生相反的反應',
+        '負反饋機制運作時完全不需要消耗能量'
+      ],
+      correct: 0,
+      explain: '✅ 考點解析：控制中心可以是腦「或內分泌腺」（如胰島細胞調節血糖便不需經腦）(p.5, p.23 Q1)；體內平衡需要能量，正反饋則是「加大」變化程度(p.7)。',
+      wrongHint: '❌ 提示：想想血糖調節！胰島既是感受器也是控制中心，並不經過腦；而且體內平衡需要消耗能量(p.2)。'
+    },
+    {
+      topic: '體溫調節器官與失調 (p.2)',
+      text: '【熱力熔爐風暴】若人體負責調節體溫的機制（主要依靠甚麼器官？）在極端環境或全身麻醉手術中無法正常運作，會引發甚麼後果？',
+      options: [
+        '主要由腎負責；失常時只會出現體溫過低',
+        '主要由皮膚負責；無法正常運作會引致中暑（過高）或體溫過低，嚴重可致死',
+        '主要由肺負責；失常時汗液停止蒸發但代謝率仍大幅上升',
+        '主要由肝負責；體溫上升會令所有酶永久變性而立即爆炸'
+      ],
+      correct: 1,
+      explain: '✅ 考點解析：體溫調節主要由「皮膚」負責（流汗蒸發帶來冷卻效應、身體顫抖產熱）。機制失靈會引致中暑或體溫過低(p.1–2)。',
+      wrongHint: '❌ 提示：流汗降溫與皮下血管調節均位於哪個器官？答案是皮膚！失調可能過高（中暑）或過低（體溫過低）。'
+    }
+  ],
+  2: [ // 區域三：胰島聖壇（負反饋調節血糖、胰島素「刺激」非「催化」、禁食與效應器）
+    {
+      topic: '核心迷思：激素「刺激」而非「催化」 (p.7, p.16, p.24)',
+      text: '【糖原迷霧彈】高血糖史萊姆王吼道：「胰島素是一種酶，經管道進入血液直接催化葡萄糖轉化為糖原！」以下哪項駁斥最準確？',
+      options: [
+        '胰島素由肝臟分泌，能同時催化糖原分解與合成',
+        '胰島素是蛋白激素，經血液運送到效應器，負責「刺激」（而非「催化」）肝細胞和肌肉細胞把葡萄糖轉化為糖原',
+        '胰島素能催化體細胞的呼吸作用，但不能影響肝細胞',
+        '胰島素只經導管分泌至小腸，催化食物中的多糖分解'
+      ],
+      correct: 1,
+      explain: '✅ 考點解析 (DSE 高頻陷阱！)：胰島素是蛋白質構成的「激素」而非酶！它經「血液」運送（無管道），作用是「刺激」肝細胞和肌肉細胞把葡萄糖轉化為糖原，而不是「催化」反應(p.7, p.16 Q1, p.24 Q2)。',
+      wrongHint: '❌ 提示：千萬別混淆「激素」和「酶」！酶才「催化」反應；胰島素是內分泌激素，經血液運送並「刺激」目標細胞進行反應。'
+    },
+    {
+      topic: 'DSE 2013 IA Q33 禁食 24 小時 (p.9, p.16)',
+      text: '【饑餓結界】某勇士在聖壇內已禁食了 24 小時！以下哪項於他血液內的濃度會有所增加？',
+      options: [
+        '胰高血糖素',
+        '胰島素',
+        '糖原',
+        '葡萄糖'
+      ],
+      correct: 0,
+      explain: '✅ 考點解析 (DSE Bio 2013 IA Q33)：禁食時血糖下降，胰的化學感受器探測到低血糖水平，分泌較多「胰高血糖素」和較少胰島素，刺激肝與肌肉把糖原轉化為葡萄糖釋放至血液(p.9, p.16 Q3)。',
+      wrongHint: '❌ 提示：禁食 24 小時後血糖水平偏低，胰臟需要分泌哪種激素來把儲備的糖原轉化為葡萄糖以提升血糖？'
+    },
+    {
+      topic: '胰島 α 細胞、β 細胞與效應器 (p.7, p.9, p.23)',
+      text: '【α / β 符文考驗】關於胰的內分泌組織「胰島」及其分泌激素，以下哪項敍述正確？',
+      options: [
+        'α 細胞探測高血糖並分泌胰島素；β 細胞分泌胰高血糖素',
+        '胰島素只對肝細胞產生作用，胰高血糖素只對肌肉細胞產生作用',
+        '胰島內的 α 和 β 細胞既是化學感受器也是控制中心；兩種激素能對同一個效應器（如肝細胞）產生相反效應',
+        '當血糖下降時，胰會分泌較多胰島素以促進細胞吸取葡萄糖'
+      ],
+      correct: 2,
+      explain: '✅ 考點解析：胰島內 α 細胞探測低血糖並分泌胰高血糖素；β 細胞探測高血糖並分泌胰島素。它們既是化學感受器也是控制中心，兩者均可對肝細胞／肌肉細胞產生相反效應(p.9, p.23 Q2)。',
+      wrongHint: '❌ 提示：記住「α 升糖（胰高血糖素），β 降糖（胰島素）」！兩者都是對肝細胞和肌肉細胞產生相反的作用。'
+    },
+    {
+      topic: '禁食後各血管血糖比較 (p.24)',
+      text: '【血液運輸考驗】若某人禁食 12 小時後，以下哪條血管內的血液葡萄糖含量最高？',
+      options: [
+        '肝門靜脈',
+        '肝動脈',
+        '肝靜脈',
+        '肺動脈'
+      ],
+      correct: 2,
+      explain: '✅ 考點解析 (p.24 Q3)：禁食 12 小時後沒有食物從小腸吸收，肝門靜脈血糖較低；此時胰高血糖素刺激肝細胞把糖原轉化為葡萄糖並釋放進血液，故離開肝的「肝靜脈」血糖含量最高！',
+      wrongHint: '❌ 提示：禁食期間小腸並沒有吸收新食物！葡萄糖是從哪個儲備器官（肝臟）經哪條血管輸出至全身血液循環？'
+    }
+  ],
+  3: [ // 區域四：暗影迷宮（第一型/第二型糖尿病曲線圖、成因、低血糖症與升糖指數）
+    {
+      topic: '第一型糖尿病曲線圖解讀 (p.11, p.12, p.13)',
+      text: '【暗影雙線幻象 I】甲禁食一晚後飲用葡萄糖溶液，其血糖及血液胰島素水平如右圖所示。推斷甲患有哪種疾病及原因：',
+      graph: 'type1Diabetes',
+      options: [
+        '第一型糖尿病（胰島素依賴型），因為胰只能產生少量或無法產生胰島素',
+        '第二型糖尿病（非胰島素依賴型），因為體細胞對胰島素的敏感度低',
+        '第一型糖尿病，因為小腸無法吸收葡萄糖進入血液',
+        '健康人士正常的負反饋反應，只是曲線出現較大波幅'
+      ],
+      correct: 0,
+      explain: '✅ 考點解析：雖然甲的血糖水平大幅升高，但其血液胰島素水平仍然極低且變化不大，顯示胰產生過少或無法產生胰島素，屬「第一型（胰島素依賴型）糖尿病」(p.11–13)。',
+      wrongHint: '❌ 提示：請仔細看右邊圖表的虛線！患者喝下葡萄糖後，血糖很高，但血液「胰島素水平」卻幾乎沒有上升！'
+    },
+    {
+      topic: '第二型糖尿病曲線圖解讀 (p.11, p.13, p.14, p.21)',
+      text: '【暗影雙線幻象 II】乙禁食一晚後飲用葡萄糖溶液，右圖顯示其血液胰島素水平顯著上升至極高水平，但血糖依然遠高於正常水平。這顯示甚麼問題？',
+      graph: 'type2Diabetes',
+      options: [
+        '乙的胰島 β 細胞已被完全破壞，無法合成胰島素',
+        '乙患上第二型（非胰島素依賴型）糖尿病，其體細胞對胰島素的敏感度低',
+        '乙的胰島素被血液中的酶迅速催化分解成糖原',
+        '乙的腎臟把全部尿液中的葡萄糖重吸收，導致胰島素失效'
+      ],
+      correct: 1,
+      explain: '✅ 考點解析：乙的胰能分泌大量胰島素（血液胰島素水平上升），但血糖仍高企，顯示體細胞（包括肝細胞）對胰島素的敏感度低，屬「第二型（非胰島素依賴型）糖尿病」(p.11, p.13, p.21 Q12)。',
+      wrongHint: '❌ 提示：右圖顯示乙體內的「胰島素」其實非常充足甚至高於健康人士！問題出在目標細胞對胰島素有沒有反應？'
+    },
+    {
+      topic: 'DSE 2019 IA Q35 運動與低血糖症 (p.14, p.19)',
+      text: '【魔導士的低血糖詛咒】II 型糖尿病患者在進行長時間運動後可能會感到暈眩。以下哪項是最有可能的解釋？',
+      options: [
+        '他們沒有足夠的胰高血糖素去刺激糖原轉化為葡萄糖，導致血糖升得太高',
+        '他們在運動期間不斷失水，導致組織液水勢上升並引致暈眩',
+        '他們沒有足夠的糖原儲備去補充已消耗的葡萄糖，所以血糖水平降得太低',
+        '他們沒有足夠的胰島素去刺激葡萄糖轉化為糖原，導致血糖降得太低'
+      ],
+      correct: 2,
+      explain: '✅ 考點解析 (DSE Bio 2019 IA Q35)：糖尿病患者細胞吸取葡萄糖效率低，因此沒有足夠糖原儲備；長時間運動消耗葡萄糖後，缺乏糖原補充會使血糖過低，出現低血糖症（暈眩、冒汗）(p.14, p.19 Q8)。',
+      wrongHint: '❌ 提示：「暈眩、冒汗」是「低血糖症」的症狀！想一想為何糖尿病患者運動後容易缺乏葡萄糖補充來源？'
+    },
+    {
+      topic: '胰島素給藥方式與升糖指數 GI (p.10, p.11, p.15, p.16)',
+      text: '【終極魔導封印】關於糖尿病的控制方法與生理機制，下列哪項敍述是**正確**的？',
+      options: [
+        '胰島素由蛋白質構成，口服進入消化道會被蛋白酶消化而失效，因此須注射',
+        '糖尿病患者尿中含有葡萄糖，是因為血液葡萄糖主動分泌進膀胱',
+        '糖尿病患者應多吃高升糖指數 (GI) 食物（如糖果、白飯），使血糖變化較小',
+        '進行糖尿病耐量檢查前不必禁食，以免出現低血糖症誤差'
+      ],
+      correct: 0,
+      explain: '✅ 考點解析：胰島素是蛋白質，口服會被蛋白酶消化(p.11, p.16)；尿中有糖是因腎無法重吸收所有過剩葡萄糖(p.10)；患者宜選低 GI 食物（如燕麥）減少血糖波動(p.15)；檢查前須禁食以確保葡萄糖溶液是唯一變數(p.12)。',
+      wrongHint: '❌ 提示：注意胰島素的化學本質（蛋白質），以及低升糖指數 (GI) 食物才能減慢血糖上升速度！'
+    }
+  ]
+};
+
+/* ============================================================================
+ * 4. MAP & ENTITIES DATA (24 cols x 17 rows, 32px per tile -> 768 x 544)
+ * ============================================================================ */
+// Legend:
+// '#' = Wall (Stone / Zone themed wall)
+// '.' = Floor (Courtyard / Zone themed floor)
+// 'W' = Water (Zone 1 impassable shimmering water)
+// 'L' = Lava/Fire hazard (Zone 2 impassable)
+// 'I' = Ice crystal pillar (Zone 2 impassable)
+// 'P' = Golden Islet Pillar (Zone 3 impassable)
+// 'D' = Dark barrier / Shadow wall (Zone 4 maze wall)
+// 'A' = Central Set-Point Altar (impassable glowing monument)
+const MAP_LAYOUT = [
+  "########################",
+  "#WWWW......##......LLLL#",
+  "#WW........##........LL#",
+  "#W...####..##..####...I#",
+  "#..........##..........#",
+  "#...WWWW........IIII...#",
+  "#..........##..........#",
+  "###.####........####.###",
+  "#..........AA..........#",
+  "###.####........####.###",
+  "#..........##..........#",
+  "#...PPPP........D..D...#",
+  "#..........##...D..D.D.#",
+  "#..PP..PP..##...DDDD.D.#",
+  "#..........##........D.#",
+  "#..........##..DDDD....#",
+  "########################"
+];
+
+const ZONES_INFO = [
+  { id: 0, name: '區域一：生命之泉', sub: '滲透與水勢', bossName: '高滲透壓水怪', item: '胰島素聖水', itemIcon: '🧪', itemDesc: '回復 +50 HP，並可於危急時再次飲用 (+50 HP x2 劑)' },
+  { id: 1, name: '區域二：熔爐大廳', sub: '體溫與負反饋', bossName: '寒冰與烈焰雙頭龍', item: '糖原護盾', itemIcon: '🛡️', itemDesc: '最大生命值永久 +40 (上限 140 HP)，並即時回復 +40 HP' },
+  { id: 2, name: '區域三：胰島聖壇', sub: '血糖雙激素調節', bossName: '高血糖史萊姆王', item: '調定點徽章', itemIcon: '🏅', itemDesc: '基礎攻擊力提升至 120，且下次答對造成「雙倍傷害」!' },
+  { id: 3, name: '區域四：暗影迷宮', sub: '糖尿病與耐量曲線', bossName: '糖尿病魔導士', item: '聖殿平衡王冠', itemIcon: '👑', itemDesc: '恢復生命聖殿所有參數至「調定點」！' }
+];
+
+/* ============================================================================
+ * 5. MAIN GAME ENGINE
+ * ============================================================================ */
+class HomeostasisRPG {
+  constructor() {
+    this.canvas = document.getElementById('gameCanvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.battleCanvas = document.getElementById('battleCanvas');
+    this.bCtx = this.battleCanvas.getContext('2d');
+    this.fxCanvas = document.getElementById('victoryFxCanvas');
+    this.fxCtx = this.fxCanvas.getContext('2d');
+
+    this.sound = new SoundEngine();
+    this.tileSize = 32;
+    this.cols = 24;
+    this.rows = 17;
+
+    this.keys = {};
+    this.virtualKeys = {};
+    this.state = 'TITLE'; // TITLE | DIALOGUE | EXPLORE | BATTLE | MODAL | VICTORY
+    this.animTime = 0;
+    this.stepSoundTimer = 0;
+
+    this.initData();
+    this.bindEvents();
+    this.drawStaticPortraits();
+    this.loop = this.loop.bind(this);
+    requestAnimationFrame(this.loop);
+  }
+
+  initData() {
+    this.player = {
+      x: 11 * 32 + 4,
+      y: 9 * 32 + 4,
+      w: 24,
+      h: 24,
+      speed: 2.7,
+      dir: 'down',
+      moving: false,
+      hp: 100,
+      maxHp: 100,
+      xp: 0,
+      level: 1,
+      baseAtk: 100,
+      doubleReady: false,
+      potions: 0,
+      hasShield: false,
+      hasBadge: false,
+      hasCrown: false
+    };
+
+    this.stats = {
+      startTime: null,
+      elapsedSec: 0,
+      score: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      zonesCleared: [false, false, false, false]
+    };
+
+    // Monsters patrolling in each zone
+    this.monsters = [
+      { id: 0, name: '高滲透壓水怪', zone: 0, x: 5 * 32, y: 2 * 32, homeX: 5 * 32, homeY: 2 * 32, patrolAxis: 'x', patrolRange: 48, dir: 1, hp: 300, maxHp: 300, alive: true, sprite: 'boss0', overrides: null },
+      { id: 1, name: '寒冰與烈焰雙頭龍', zone: 1, x: 18 * 32, y: 2 * 32, homeX: 18 * 32, homeY: 2 * 32, patrolAxis: 'x', patrolRange: 44, dir: -1, hp: 300, maxHp: 300, alive: true, sprite: 'boss1', overrides: null },
+      { id: 2, name: '高血糖史萊姆王', zone: 2, x: 5 * 32, y: 12 * 32, homeX: 5 * 32, homeY: 12 * 32, patrolAxis: 'x', patrolRange: 44, dir: 1, hp: 300, maxHp: 300, alive: true, sprite: 'boss2', overrides: { G: '#f59e0b', Y: '#fef08a' } },
+      { id: 3, name: '糖尿病魔導士', zone: 3, x: 20 * 32, y: 14 * 32, homeX: 20 * 32, homeY: 14 * 32, patrolAxis: 'y', patrolRange: 26, dir: -1, hp: 400, maxHp: 400, alive: true, sprite: 'boss3', overrides: null }
+    ];
+
+    // Helpful NPCs
+    this.npcs = [
+      {
+        name: '聖殿長老', x: 9 * 32, y: 8 * 32, sprite: 'elder',
+        lines: [
+          { speaker: '聖殿長老', portrait: 'elder', text: '守護騎士，歡迎來到中央廣場！記得：「人體的內在環境」是指血液和組織液，而非細胞質喔！' },
+          { speaker: '聖殿長老', portrait: 'elder', text: '我已為你施放聖殿祝福（回復 +20 HP）。快去四個角落擊敗守關怪物吧！' }
+        ],
+        onFinish: () => {
+          this.player.hp = Math.min(this.player.maxHp, this.player.hp + 20);
+          this.sound.heal();
+          this.updateSidebarUI();
+        }
+      },
+      {
+        name: '滲透學者', x: 2 * 32, y: 6 * 32, sprite: 'elder',
+        lines: [
+          { speaker: '滲透學者', portrait: 'elder', text: '生命之泉的水勢正在波動！血液含水量由腎調節；若組織液水勢過高，水份會藉滲透進入細胞令其爆破！' }
+        ]
+      },
+      {
+        name: '熱力學者', x: 21 * 32, y: 6 * 32, sprite: 'elder',
+        lines: [
+          { speaker: '熱力學者', portrait: 'elder', text: '熔爐大廳考驗體溫調節（主要由皮膚負責）與負反饋機制：參數會在調定點上下限之間波動，而非一條直線！' }
+        ]
+      },
+      {
+        name: '胰島祭司', x: 2 * 32, y: 14 * 32, sprite: 'elder',
+        lines: [
+          { speaker: '胰島祭司', portrait: 'elder', text: '小心高血糖史萊姆王的言語陷阱！記住：胰島素是「激素」不是酶，它「刺激」肝細胞將葡萄糖轉化為糖原，而非「催化」！' }
+        ]
+      }
+    ];
+
+    this.chests = []; // Spawned when boss dies
+    this.overworldParticles = [];
+    this.battle = null;
+    this.dialogueQueue = [];
+    this.dialogueTimer = null;
+    this.dialogueTyping = false;
+    this.currentDialogueFull = '';
+    this.dialogueCallback = null;
+    this.questionPools = {};
+    for (let z = 0; z < 4; z++) {
+      this.questionPools[z] = [...QUESTION_BANK[z]];
+    }
+
+    this.victoryParticles = [];
+    this.modalCallback = null;
+  }
+
+  bindEvents() {
+    window.addEventListener('keydown', (e) => {
+      this.keys[e.key] = true;
+
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+        e.preventDefault();
+      }
+
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (this.state === 'EXPLORE') {
+          this.triggerInteract();
+        } else if (this.state === 'DIALOGUE') {
+          this.advanceDialogue();
+        } else if (this.state === 'BATTLE') {
+          if (this.battle && this.battle.answered) {
+            this.nextBattleStep();
+          }
+        } else if (this.state === 'MODAL') {
+          this.closeModal();
+        }
+      }
+
+      if (this.state === 'BATTLE' && this.battle && !this.battle.answered) {
+        const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'A': 0, 'b': 1, 'B': 1, 'c': 2, 'C': 2, 'd': 3, 'D': 3 };
+        if (e.key in keyMap) {
+          this.selectOption(keyMap[e.key]);
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      this.keys[e.key] = false;
+    });
+
+    // Timer interval
+    setInterval(() => {
+      if (this.stats.startTime && (this.state === 'EXPLORE' || this.state === 'BATTLE' || this.state === 'DIALOGUE')) {
+        this.stats.elapsedSec = Math.floor((Date.now() - this.stats.startTime) / 1000);
+        document.getElementById('timerDisplay').textContent = '⏱ ' + this.formatTime(this.stats.elapsedSec);
+      }
+    }, 500);
+  }
+
+  setVirtualKey(k, isDown) {
+    this.virtualKeys[k] = isDown;
+  }
+
+  formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  toggleSound() {
+    this.sound.enabled = !this.sound.enabled;
+    const btn = document.getElementById('soundToggleBtn');
+    btn.textContent = this.sound.enabled ? '🔊 音效: 開' : '🔇 音效: 關';
+    if (this.sound.enabled) this.sound.interact();
+  }
+
+  confirmRestart() {
+    this.sound.interact();
+    if (this.state === 'TITLE') return;
+    if (confirm('確定要重新開始遊戲並重設所有進度嗎？')) {
+      this.restartGame();
+    }
+  }
+
+  restartGame() {
+    document.querySelectorAll('.overlay-layer').forEach(el => el.classList.remove('active'));
+    this.initData();
+    this.updateSidebarUI();
+    this.stats.startTime = Date.now();
+    this.startIntroDialogue();
+  }
+
+  drawStaticPortraits() {
+    // Left sidebar Knight avatar
+    const hCtx = document.getElementById('heroAvatarCanvas').getContext('2d');
+    hCtx.clearRect(0, 0, 32, 32);
+    drawPixelSprite(hCtx, SPRITES.knightDown, 4, 4, 2);
+
+    // Title emblem
+    const tCtx = document.getElementById('titleEmblemCanvas').getContext('2d');
+    tCtx.clearRect(0, 0, 96, 96);
+    drawPixelSprite(tCtx, SPRITES.knightDown, 12, 12, 6);
+  }
+
+  /* ---- INTRO & DIALOGUE ---- */
+  startGame() {
+    this.sound.init();
+    this.sound.interact();
+    document.getElementById('titleOverlay').classList.remove('active');
+    this.stats.startTime = Date.now();
+    this.updateSidebarUI();
+    this.startIntroDialogue();
+  }
+
+  startIntroDialogue() {
+    const introScript = [
+      { speaker: '聖殿長老', portrait: 'elder', text: '緊急通報！黑暗魔王「失衡之王」率領失調魔物入侵了生命聖殿，粉碎了維繫生存的「負反饋結界」！' },
+      { speaker: '失衡之王（幻影）', portrait: 'lordImbalance', text: '哈哈哈！組織液水勢、體溫、血糖水平與糖耐量已全數偏離調定點！這座聖殿很快就會徹底崩潰！' },
+      { speaker: '體內平衡守護騎士', portrait: 'knight', text: '我絕不容許內在環境失控！手握「負反饋之劍」，我必將四大守衛擊敗，讓所有參數重新在調定點範圍內穩定波動！' },
+      { speaker: '聖殿長老', portrait: 'elder', text: '請探索聖殿四個角落（生命之泉、熔爐大廳、胰島聖壇、暗影迷宮），靠近怪物按 [Space] 或 [Enter] 展開知識對決！' }
+    ];
+    this.startDialogue(introScript, true, () => {
+      this.state = 'EXPLORE';
+    });
+  }
+
+  startDialogue(lines, skippable = false, callback = null) {
+    this.state = 'DIALOGUE';
+    this.dialogueQueue = [...lines];
+    this.dialogueCallback = callback;
+    document.getElementById('skipDialogueBtn').style.display = skippable ? 'inline-block' : 'none';
+    document.getElementById('dialogueOverlay').classList.add('active');
+    this.showNextDialogueLine();
+  }
+
+  showNextDialogueLine() {
+    if (this.dialogueQueue.length === 0) {
+      document.getElementById('dialogueOverlay').classList.remove('active');
+      this.state = 'EXPLORE';
+      if (this.dialogueCallback) {
+        const cb = this.dialogueCallback;
+        this.dialogueCallback = null;
+        cb();
+      }
+      return;
+    }
+
+    const line = this.dialogueQueue.shift();
+    document.getElementById('speakerName').textContent = line.speaker;
+    const pCanvas = document.getElementById('portraitCanvas');
+    const pCtx = pCanvas.getContext('2d');
+    pCtx.clearRect(0, 0, 32, 32);
+    const spriteMap = {
+      elder: SPRITES.elder,
+      knight: SPRITES.knightDown,
+      lordImbalance: SPRITES.lordImbalance
+    };
+    drawPixelSprite(pCtx, spriteMap[line.portrait] || SPRITES.elder, 4, 4, 2);
+
+    this.currentDialogueFull = line.text;
+    const textEl = document.getElementById('dialogueText');
+    textEl.textContent = '';
+    this.dialogueTyping = true;
+    let idx = 0;
+
+    if (this.dialogueTimer) clearInterval(this.dialogueTimer);
+    this.dialogueTimer = setInterval(() => {
+      if (idx < this.currentDialogueFull.length) {
+        textEl.textContent += this.currentDialogueFull[idx];
+        if (idx % 2 === 0) this.sound.typewriter();
+        idx++;
+      } else {
+        clearInterval(this.dialogueTimer);
+        this.dialogueTyping = false;
+      }
+    }, 28);
+  }
+
+  advanceDialogue() {
+    if (this.dialogueTyping) {
+      clearInterval(this.dialogueTimer);
+      document.getElementById('dialogueText').textContent = this.currentDialogueFull;
+      this.dialogueTyping = false;
+    } else {
+      this.sound.interact();
+      this.showNextDialogueLine();
+    }
+  }
+
+  skipDialogue() {
+    if (this.dialogueTimer) clearInterval(this.dialogueTimer);
+    this.dialogueQueue = [];
+    this.dialogueTyping = false;
+    this.sound.interact();
+    this.showNextDialogueLine();
+  }
+
+  /* ---- OVERWORLD UPDATE & COLLISION ---- */
+  isTileSolid(col, row) {
+    if (col < 0 || row < 0 || col >= this.cols || row >= this.rows) return true;
+    const ch = MAP_LAYOUT[row][col];
+    return ['#', 'W', 'L', 'I', 'P', 'D', 'A'].includes(ch);
+  }
+
+  canMoveTo(nx, ny, w, h) {
+    const corners = [
+      [nx + 2, ny + 2],
+      [nx + w - 2, ny + 2],
+      [nx + 2, ny + h - 2],
+      [nx + w - 2, ny + h - 2]
+    ];
+    for (const [cx, cy] of corners) {
+      const col = Math.floor(cx / this.tileSize);
+      const row = Math.floor(cy / this.tileSize);
+      if (this.isTileSolid(col, row)) return false;
+    }
+    return true;
+  }
+
+  updateExplore(dt) {
+    let dx = 0, dy = 0;
+    const up = this.keys['ArrowUp'] || this.keys['w'] || this.keys['W'] || this.virtualKeys['ArrowUp'];
+    const down = this.keys['ArrowDown'] || this.keys['s'] || this.keys['S'] || this.virtualKeys['ArrowDown'];
+    const left = this.keys['ArrowLeft'] || this.keys['a'] || this.keys['A'] || this.virtualKeys['ArrowLeft'];
+    const right = this.keys['ArrowRight'] || this.keys['d'] || this.keys['D'] || this.virtualKeys['ArrowRight'];
+
+    if (up) dy -= 1;
+    if (down) dy += 1;
+    if (left) dx -= 1;
+    if (right) dx += 1;
+
+    this.player.moving = (dx !== 0 || dy !== 0);
+    if (this.player.moving) {
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        this.player.dir = dx < 0 ? 'left' : 'right';
+      } else {
+        this.player.dir = dy < 0 ? 'up' : 'down';
+      }
+      const len = Math.hypot(dx, dy);
+      const vx = (dx / len) * this.player.speed;
+      const vy = (dy / len) * this.player.speed;
+
+      // Axis-separated movement with slight corner slide
+      if (this.canMoveTo(this.player.x + vx, this.player.y, this.player.w, this.player.h)) {
+        this.player.x += vx;
+      }
+      if (this.canMoveTo(this.player.x, this.player.y + vy, this.player.w, this.player.h)) {
+        this.player.y += vy;
+      }
+
+      this.stepSoundTimer += dt;
+      if (this.stepSoundTimer > 0.24) {
+        this.sound.step();
+        this.stepSoundTimer = 0;
+      }
+    }
+
+    // Patrol alive monsters
+    for (const m of this.monsters) {
+      if (!m.alive) continue;
+      const speed = 0.65;
+      if (m.patrolAxis === 'x') {
+        m.x += speed * m.dir;
+        if (m.x > m.homeX + m.patrolRange) m.dir = -1;
+        if (m.x < m.homeX - m.patrolRange) m.dir = 1;
+      } else {
+        m.y += speed * m.dir;
+        if (m.y > m.homeY + m.patrolRange) m.dir = -1;
+        if (m.y < m.homeY - m.patrolRange) m.dir = 1;
+      }
+    }
+
+    // Update ambient overworld particles
+    for (let i = this.overworldParticles.length - 1; i >= 0; i--) {
+      const p = this.overworldParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= dt;
+      if (p.life <= 0) this.overworldParticles.splice(i, 1);
+    }
+
+    // Update current zone banner
+    const px = this.player.x + 12;
+    const py = this.player.y + 12;
+    const banner = document.getElementById('zoneBanner');
+    if (px < 11 * 32 && py < 8 * 32) {
+      banner.textContent = '💧 區域一：生命之泉（滲透與水勢）';
+    } else if (px >= 13 * 32 && py < 8 * 32) {
+      banner.textContent = '🔥 區域二：熔爐大廳（體溫與負反饋）';
+    } else if (px < 11 * 32 && py >= 9 * 32) {
+      banner.textContent = '🍯 區域三：胰島聖壇（血糖雙激素）';
+    } else if (px >= 13 * 32 && py >= 9 * 32) {
+      banner.textContent = '🌑 區域四：暗影迷宮（糖尿病與耐量曲線）';
+    } else {
+      banner.textContent = '📍 中央庭院 — 負反饋廣場';
+    }
+
+    // Nearby prompt text
+    const target = this.findNearestInteractable();
+    const hintEl = document.getElementById('nearbyPromptText');
+    if (target) {
+      if (target.kind === 'monster') {
+        hintEl.innerHTML = `⚔️ 已鎖定 <strong>${target.obj.name}</strong>！按下 <kbd>Space</kbd> 或 <kbd>Enter</kbd> 展開戰鬥！`;
+      } else if (target.kind === 'npc') {
+        hintEl.innerHTML = `💬 靠近 <strong>${target.obj.name}</strong>，按下 <kbd>Space</kbd> 對話。`;
+      } else if (target.kind === 'chest') {
+        hintEl.innerHTML = `🎁 發現戰利品寶箱！按下 <kbd>Space</kbd> 開啟！`;
+      }
+    } else {
+      hintEl.textContent = '💡 提示：探索四個角落區域，靠近守關怪物按 Space 或點擊「互動」開始戰鬥！';
+    }
+  }
+
+  findNearestInteractable() {
+    const px = this.player.x + 12;
+    const py = this.player.y + 12;
+
+    // 1. Check unopened chests first
+    for (const c of this.chests) {
+      if (!c.opened && Math.hypot(px - (c.x + 16), py - (c.y + 16)) < 46) {
+        return { kind: 'chest', obj: c };
+      }
+    }
+    // 2. Check alive monsters
+    for (const m of this.monsters) {
+      if (m.alive && Math.hypot(px - (m.x + 16), py - (m.y + 16)) < 54) {
+        return { kind: 'monster', obj: m };
+      }
+    }
+    // 3. Check NPCs
+    for (const n of this.npcs) {
+      if (Math.hypot(px - (n.x + 16), py - (n.y + 16)) < 48) {
+        return { kind: 'npc', obj: n };
+      }
+    }
+    return null;
+  }
+
+  triggerInteract() {
+    if (this.state !== 'EXPLORE') return;
+    const target = this.findNearestInteractable();
+    if (!target) return;
+
+    if (target.kind === 'monster') {
+      this.startBattle(target.obj);
+    } else if (target.kind === 'npc') {
+      this.sound.interact();
+      this.startDialogue(target.obj.lines, false, target.obj.onFinish);
+    } else if (target.kind === 'chest') {
+      this.openChest(target.obj);
+    }
+  }
+
+  /* ---- BATTLE SYSTEM ---- */
+  startBattle(monster) {
+    this.sound.encounter();
+    this.state = 'BATTLE';
+    this.keys = {};
+    this.virtualKeys = {};
+
+    this.battle = {
+      monster,
+      answered: false,
+      playerOffsetX: 0,
+      bossOffsetX: 0,
+      playerFlash: 0,
+      bossFlash: 0,
+      shake: 0,
+      exploding: false,
+      explodeTimer: 0,
+      particles: [],
+      slashArc: 0,
+      currentQuestion: null
+    };
+
+    document.getElementById('battleOverlay').classList.add('active');
+    document.getElementById('battleBossName').textContent = '👾 ' + monster.name;
+    this.updateBattleHud();
+    this.loadNextQuestion();
+  }
+
+  updateBattleHud() {
+    const pPct = Math.max(0, (this.player.hp / this.player.maxHp) * 100);
+    const bPct = Math.max(0, (this.battle.monster.hp / this.battle.monster.maxHp) * 100);
+
+    document.getElementById('battlePlayerHpTxt').textContent = `${this.player.hp}/${this.player.maxHp}`;
+    const pBar = document.getElementById('battlePlayerHpBar');
+    pBar.style.width = pPct + '%';
+    pBar.style.background = pPct > 50 ? 'var(--hp-green)' : (pPct > 25 ? 'var(--hp-amber)' : 'var(--hp-red)');
+
+    document.getElementById('battleBossHpTxt').textContent = `${this.battle.monster.hp}/${this.battle.monster.maxHp}`;
+    document.getElementById('battleBossHpBar').style.width = bPct + '%';
+  }
+
+  loadNextQuestion() {
+    const z = this.battle.monster.zone;
+    if (this.questionPools[z].length === 0) {
+      this.questionPools[z] = [...QUESTION_BANK[z]];
+    }
+    const q = this.questionPools[z].shift();
+    this.battle.currentQuestion = q;
+    this.battle.answered = false;
+
+    document.getElementById('qAttackTitle').textContent = `⚡ ${this.battle.monster.name} 發動「失衡攻擊」！`;
+    document.getElementById('qTopicTag').textContent = q.topic;
+    document.getElementById('qText').textContent = q.text;
+
+    const graphBox = document.getElementById('qGraphBox');
+    if (q.graph) {
+      graphBox.style.display = 'block';
+      this.drawQuestionGraph(q.graph);
+    } else {
+      graphBox.style.display = 'none';
+    }
+
+    const grid = document.getElementById('optionsGrid');
+    grid.innerHTML = '';
+    const letters = ['A', 'B', 'C', 'D'];
+    q.options.forEach((optText, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML = `<span class="opt-key">${letters[idx]}.</span><span>${optText}</span>`;
+      btn.onclick = () => this.selectOption(idx);
+      grid.appendChild(btn);
+    });
+
+    const fb = document.getElementById('feedbackBox');
+    fb.className = 'feedback-box';
+    fb.style.display = 'none';
+  }
+
+  selectOption(idx) {
+    if (!this.battle || this.battle.answered) return;
+    this.battle.answered = true;
+
+    const q = this.battle.currentQuestion;
+    const buttons = document.querySelectorAll('#optionsGrid .option-btn');
+    buttons.forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === q.correct) btn.classList.add('correct');
+      else if (i === idx) btn.classList.add('wrong');
+    });
+
+    const fb = document.getElementById('feedbackBox');
+    const fbMsg = document.getElementById('feedbackMsg');
+
+    if (idx === q.correct) {
+      // Correct -> Knight slashes!
+      this.sound.slash();
+      this.stats.correctCount++;
+      let dmg = this.player.baseAtk;
+      let critText = '';
+      if (this.player.doubleReady) {
+        dmg *= 2;
+        this.player.doubleReady = false;
+        critText = ' ⚡【調定點徽章發動：雙倍暴擊！】';
+      }
+      this.battle.monster.hp = Math.max(0, this.battle.monster.hp - dmg);
+      this.stats.score += 100;
+      this.gainXP(35);
+
+      // Battle animation triggers
+      this.battle.playerOffsetX = 95;
+      this.battle.bossFlash = 0.45;
+      this.battle.shake = 10;
+      this.battle.slashArc = 0.4;
+      this.spawnBattleParticles(545, 95, '#22d3ee', 26);
+      this.spawnBattleParticles(545, 95, '#ffd15c', 14);
+
+      fb.className = 'feedback-box ok show';
+      fb.style.display = 'flex';
+      fbMsg.innerHTML = `<strong>🗡️ 負反饋斬擊命中！造成 ${dmg} 點傷害！${critText}</strong><br>${q.explain}`;
+    } else {
+      // Wrong -> Monster hits player!
+      this.sound.wrong();
+      this.stats.wrongCount++;
+      const dmg = 25;
+      this.player.hp = Math.max(0, this.player.hp - dmg);
+
+      // Re-queue missed question to the back of this zone's pool so student learns it
+      this.questionPools[this.battle.monster.zone].push(q);
+
+      this.battle.bossOffsetX = -90;
+      this.battle.playerFlash = 0.45;
+      this.battle.shake = 12;
+      this.spawnBattleParticles(185, 100, '#f43f5e', 24);
+
+      fb.className = 'feedback-box fail show';
+      fb.style.display = 'flex';
+      let reviveNote = '';
+      if (this.player.hp <= 0) {
+        this.player.hp = Math.min(this.player.maxHp, 60);
+        this.sound.heal();
+        reviveNote = '<br><span style="color:#fde047;">🚨 生命值歸零！聖殿長老啟動緊急負反饋救援，已為你回復至 60 HP！</span>';
+      }
+      fbMsg.innerHTML = `<strong>💥 受到參數偏離傷害 -${dmg} HP！</strong><br>${q.wrongHint}${reviveNote}`;
+    }
+
+    this.updateBattleHud();
+    this.updateSidebarUI();
+  }
+
+  nextBattleStep() {
+    if (!this.battle) return;
+
+    // Check Boss Defeated
+    if (this.battle.monster.hp <= 0) {
+      if (!this.battle.exploding) {
+        this.battle.exploding = true;
+        this.battle.explodeTimer = 0.95;
+        this.sound.explode();
+        this.battle.shake = 16;
+        this.spawnBattleParticles(545, 95, '#ffd15c', 45);
+        this.spawnBattleParticles(545, 95, '#f97316', 35);
+        this.spawnBattleParticles(545, 95, '#ffffff', 25);
+        document.getElementById('nextTurnBtn').disabled = true;
+        setTimeout(() => {
+          this.finishBossKill(this.battle.monster);
+        }, 950);
+      }
+      return;
+    }
+
+    this.loadNextQuestion();
+  }
+
+  finishBossKill(monster) {
+    monster.alive = false;
+    this.stats.zonesCleared[monster.zone] = true;
+    this.stats.score += 200;
+    this.gainXP(60);
+
+    // Spawn a glowing chest at monster's home location on map
+    const chest = { x: monster.homeX, y: monster.homeY, zone: monster.zone, opened: false };
+    this.chests.push(chest);
+
+    // Exit battle overlay
+    document.getElementById('nextTurnBtn').disabled = false;
+    document.getElementById('battleOverlay').classList.remove('active');
+    this.battle = null;
+
+    // Immediately open chest modal so reward is guaranteed & dramatic!
+    this.openChest(chest);
+  }
+
+  openChest(chest) {
+    if (chest.opened) return;
+    chest.opened = true;
+    this.sound.loot();
+
+    const zInfo = ZONES_INFO[chest.zone];
+    let rewardMsg = '';
+
+    if (chest.zone === 0) {
+      this.player.hp = Math.min(this.player.maxHp, this.player.hp + 50);
+      this.player.potions += 2;
+      rewardMsg = `你擊敗了<strong>${zInfo.bossName}</strong>，恢復了「生命之泉」的滲透與水勢平衡！<br>獲得道具：<strong>🧪《胰島素聖水》</strong>（立即回復 +50 HP，並可於左側欄點擊飲用 2 次，每次回復 +50 HP）！`;
+    } else if (chest.zone === 1) {
+      this.player.hasShield = true;
+      this.player.maxHp += 40;
+      this.player.hp = Math.min(this.player.maxHp, this.player.hp + 40);
+      rewardMsg = `你擊敗了<strong>${zInfo.bossName}</strong>，「熔爐大廳」體溫穩定在約 37 °C！<br>獲得道具：<strong>🛡️《糖原護盾》</strong>（最大生命值提升至 ${this.player.maxHp}，並回復 +40 HP）！`;
+    } else if (chest.zone === 2) {
+      this.player.hasBadge = true;
+      this.player.baseAtk = 120;
+      this.player.doubleReady = true;
+      rewardMsg = `你擊敗了<strong>${zInfo.bossName}</strong>，「胰島聖壇」恢復血糖負反饋調節！<br>獲得道具：<strong>🏅《調定點徽章》</strong>（基礎攻擊力提升至 120，且下次答對造成<strong>雙倍傷害 240 DMG</strong>）！`;
+    } else if (chest.zone === 3) {
+      this.player.hasCrown = true;
+      rewardMsg = `你成功擊敗最終 Boss<strong>${zInfo.bossName}</strong>！`;
+    }
+
+    this.updateSidebarUI();
+
+    const allCleared = this.stats.zonesCleared.every(Boolean);
+    if (allCleared) {
+      this.showVictorySummary();
+    } else {
+      this.showModal(`🎁 開啟寶箱：${zInfo.itemIcon}《${zInfo.item}》`, rewardMsg, zInfo.zone, false);
+    }
+  }
+
+  usePotion() {
+    if (this.player.potions <= 0 || this.player.hp >= this.player.maxHp) return;
+    this.player.potions--;
+    this.player.hp = Math.min(this.player.maxHp, this.player.hp + 50);
+    this.sound.heal();
+    if (this.battle) this.updateBattleHud();
+    this.updateSidebarUI();
+  }
+
+  gainXP(amt) {
+    this.player.xp += amt;
+    while (this.player.xp >= 100) {
+      this.player.xp -= 100;
+      this.player.level++;
+    }
+  }
+
+  showModal(title, bodyHtml, iconType = 0, isVictory = false) {
+    this.state = isVictory ? 'VICTORY' : 'MODAL';
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = bodyHtml;
+    document.getElementById('summaryStats').style.display = isVictory ? 'grid' : 'none';
+    document.getElementById('modalConfirmBtn').textContent = isVictory ? '🔄 再玩一次 (重新挑戰)' : '繼續冒險 [Space]';
+
+    const mCtx = document.getElementById('modalIconCanvas').getContext('2d');
+    mCtx.clearRect(0, 0, 64, 64);
+    if (isVictory) {
+      drawPixelSprite(mCtx, SPRITES.knightDown, 8, 8, 4);
+    } else {
+      drawPixelSprite(mCtx, SPRITES.knightDown, 12, 12, 3.5);
+    }
+
+    this.modalCallback = isVictory ? () => this.restartGame() : null;
+    document.getElementById('modalOverlay').classList.add('active');
+  }
+
+  showVictorySummary() {
+    this.sound.victory();
+    const totalAns = this.stats.correctCount + this.stats.wrongCount;
+    const acc = totalAns > 0 ? Math.round((this.stats.correctCount / totalAns) * 100) : 100;
+
+    document.getElementById('sumTime').textContent = this.formatTime(this.stats.elapsedSec);
+    document.getElementById('sumScore').textContent = this.stats.score;
+    document.getElementById('sumAccuracy').textContent = `${acc}% (${this.stats.correctCount}/${totalAns})`;
+
+    // Spawn celebration fireworks
+    this.victoryParticles = [];
+    for (let i = 0; i < 110; i++) {
+      this.victoryParticles.push(this.createFireworkParticle());
+    }
+
+    this.showModal(
+      '🏆 生命聖殿全面平衡！通關勝利！',
+      '太出色了，<strong>體內平衡守護騎士</strong>！<br>你已成功擊敗四大失衡魔物，修復了負反饋結界！<br>血液與組織液的水勢、體溫、血糖與糖耐量機制均已回復正常<strong>調定點 (Set Point)</strong>！',
+      3,
+      true
+    );
+  }
+
+  createFireworkParticle() {
+    const colors = ['#ffd15c', '#22d3ee', '#34d399', '#f43f5e', '#a78bfa', '#ffffff'];
+    return {
+      x: Math.random() * 768,
+      y: -10 - Math.random() * 200,
+      vx: (Math.random() - 0.5) * 2.5,
+      vy: 1.5 + Math.random() * 2.8,
+      size: 4 + Math.floor(Math.random() * 5),
+      color: colors[Math.floor(Math.random() * colors.length)]
+    };
+  }
+
+  closeModal() {
+    this.sound.interact();
+    document.getElementById('modalOverlay').classList.remove('active');
+    if (this.modalCallback) {
+      const cb = this.modalCallback;
+      this.modalCallback = null;
+      cb();
+    } else {
+      this.state = 'EXPLORE';
+    }
+  }
+
+  /* ---- SIDEBAR UI SYNC ---- */
+  updateSidebarUI() {
+    const clearedCount = this.stats.zonesCleared.filter(Boolean).length;
+    const setPct = clearedCount * 25;
+    document.getElementById('setpointFill').style.width = setPct + '%';
+    document.getElementById('setpointText').textContent = setPct + '%';
+    document.getElementById('scoreDisplay').textContent = `⭐ 得分: ${this.stats.score}`;
+
+    const titles = ['聖殿見習生', '內環境衛士', '負反饋劍士', '穩態大師', '生命聖殿傳奇'];
+    const title = titles[Math.min(titles.length - 1, this.player.level - 1)];
+    document.getElementById('heroLevelText').textContent = `Lv.${this.player.level} ${title}`;
+
+    const hpPct = Math.max(0, (this.player.hp / this.player.maxHp) * 100);
+    document.getElementById('hpText').textContent = `${this.player.hp} / ${this.player.maxHp}`;
+    const hpBar = document.getElementById('hpBar');
+    hpBar.style.width = hpPct + '%';
+    hpBar.style.background = hpPct > 50 ? 'var(--hp-green)' : (hpPct > 25 ? 'var(--hp-amber)' : 'var(--hp-red)');
+
+    document.getElementById('xpText').textContent = `${this.player.xp} / 100`;
+    document.getElementById('xpBar').style.width = `${this.player.xp}%`;
+    document.getElementById('atkText').textContent = this.player.baseAtk;
+    document.getElementById('doubleBuffTag').style.display = this.player.doubleReady ? 'inline-block' : 'none';
+
+    for (let z = 0; z < 4; z++) {
+      const el = document.getElementById('zBadge' + z);
+      const st = el.querySelector('.zone-status');
+      if (this.stats.zonesCleared[z]) {
+        el.classList.add('cleared');
+        st.className = 'zone-status status-balanced';
+        st.textContent = '已平衡';
+      } else {
+        el.classList.remove('cleared');
+        st.className = 'zone-status status-chaos';
+        st.textContent = '失衡';
+      }
+    }
+
+    // Inventory list
+    const inv = document.getElementById('inventoryList');
+    const items = [];
+    if (this.player.potions > 0 || this.stats.zonesCleared[0]) {
+      const canDrink = this.player.potions > 0 && this.player.hp < this.player.maxHp;
+      items.push(`
+        <div class="item-card owned">
+          <div class="item-head">
+            <span>🧪 胰島素聖水 (x${this.player.potions})</span>
+            ${canDrink ? `<button class="retro-btn small" onclick="game.usePotion()">飲用 +50HP</button>` : ''}
+          </div>
+          <div class="item-desc">回復生命值 +50 HP</div>
+        </div>
+      `);
+    }
+    if (this.player.hasShield) {
+      items.push(`
+        <div class="item-card owned">
+          <div class="item-head"><span>🛡️ 糖原護盾</span><span>已裝備</span></div>
+          <div class="item-desc">最大生命值 +40（不會影響細胞水勢）</div>
+        </div>
+      `);
+    }
+    if (this.player.hasBadge) {
+      items.push(`
+        <div class="item-card owned">
+          <div class="item-head"><span>🏅 調定點徽章</span><span>${this.player.doubleReady ? '⚡ 雙倍就緒' : 'ATK +20'}</span></div>
+          <div class="item-desc">基礎攻擊 120；下次答對造成雙倍傷害</div>
+        </div>
+      `);
+    }
+    if (this.player.hasCrown) {
+      items.push(`
+        <div class="item-card owned">
+          <div class="item-head"><span>👑 聖殿平衡王冠</span><span>榮耀</span></div>
+          <div class="item-desc">四大生理參數已回復至調定點</div>
+        </div>
+      `);
+    }
+
+    if (items.length === 0) {
+      inv.innerHTML = `<div class="item-card"><div class="item-desc">尚未獲得寶物。擊敗區域怪物即可取得強化道具！</div></div>`;
+    } else {
+      inv.innerHTML = items.join('');
+    }
+  }
+
+  /* ---- DSE QUESTION GRAPHS (Rendered on Canvas) ---- */
+  drawQuestionGraph(type) {
+    const c = document.getElementById('qGraphCanvas');
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#0d0b16';
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    if (type === 'negFeedback') {
+      // 4 mini panels A, B, C, D matching HKDSE Ch.18 p.18 Q4
+      const panels = [
+        { label: 'A', x: 6, y: 6 },
+        { label: 'B', x: 123, y: 6 },
+        { label: 'C', x: 6, y: 72 },
+        { label: 'D', x: 123, y: 72 }
+      ];
+      panels.forEach((p, idx) => {
+        ctx.strokeStyle = '#3f3659';
+        ctx.strokeRect(p.x, p.y, 111, 60);
+        ctx.fillStyle = '#ffd15c';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(p.label, p.x + 4, p.y + 11);
+
+        // Axes
+        ctx.strokeStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(p.x + 16, p.y + 10);
+        ctx.lineTo(p.x + 16, p.y + 52);
+        ctx.lineTo(p.x + 105, p.y + 52);
+        ctx.stroke();
+
+        // Set point dashed line
+        ctx.save();
+        ctx.setLineDash([3, 2]);
+        ctx.strokeStyle = '#64748b';
+        ctx.beginPath();
+        ctx.moveTo(p.x + 16, p.y + 31);
+        ctx.lineTo(p.x + 104, p.y + 31);
+        ctx.stroke();
+        ctx.restore();
+
+        // Curve
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        if (idx === 0) { // A: rises and stays high
+          ctx.moveTo(p.x + 18, p.y + 31);
+          ctx.quadraticCurveTo(p.x + 35, p.y + 16, p.x + 100, p.y + 17);
+        } else if (idx === 1) { // B: keeps rising away
+          ctx.moveTo(p.x + 18, p.y + 31);
+          ctx.quadraticCurveTo(p.x + 60, p.y + 28, p.x + 100, p.y + 11);
+        } else if (idx === 2) { // C: oscillates around set point!
+          for (let t = 0; t <= 80; t += 2) {
+            const yy = p.y + 31 - Math.sin(t * 0.25) * 7;
+            if (t === 0) ctx.moveTo(p.x + 18 + t, yy);
+            else ctx.lineTo(p.x + 18 + t, yy);
+          }
+        } else { // D: completely flat line
+          ctx.moveTo(p.x + 18, p.y + 31);
+          ctx.lineTo(p.x + 100, p.y + 31);
+        }
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      });
+      return;
+    }
+
+    // Dual-chart for Diabetes (Left: Blood Glucose, Right: Blood Insulin)
+    const drawSubChart = (ox, title, yLabel, healthyPts, patientPts) => {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.fillText(title, ox + 18, 12);
+
+      // Axes
+      ctx.strokeStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(ox + 16, 18);
+      ctx.lineTo(ox + 16, 114);
+      ctx.lineTo(ox + 110, 114);
+      ctx.stroke();
+
+      // Glucose arrow
+      ctx.fillStyle = '#ffd15c';
+      ctx.font = '8px sans-serif';
+      ctx.fillText('↑糖', ox + 14, 125);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('時間(小時)', ox + 55, 125);
+
+      // Healthy curve (solid cyan)
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      healthyPts.forEach(([px, py], i) => {
+        const x = ox + 18 + px * 88;
+        const y = 112 - py * 88;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Patient curve (dashed rose/amber)
+      ctx.save();
+      ctx.setLineDash([4, 2]);
+      ctx.strokeStyle = '#fb7185';
+      ctx.beginPath();
+      patientPts.forEach(([px, py], i) => {
+        const x = ox + 18 + px * 88;
+        const y = 112 - py * 88;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+      ctx.lineWidth = 1;
+    };
+
+    if (type === 'type1Diabetes') {
+      drawSubChart(4, '血糖水平', 'G', [[0, 0.22], [0.25, 0.38], [0.55, 0.22], [1, 0.22]], [[0, 0.45], [0.45, 0.92], [1, 0.72]]);
+      drawSubChart(122, '血液胰島素水平', 'I', [[0, 0.14], [0.25, 0.45], [0.55, 0.22], [1, 0.14]], [[0, 0.05], [0.5, 0.07], [1, 0.06]]);
+    } else if (type === 'type2Diabetes') {
+      drawSubChart(4, '血糖水平', 'G', [[0, 0.22], [0.25, 0.38], [0.55, 0.22], [1, 0.22]], [[0, 0.35], [0.45, 0.85], [1, 0.65]]);
+      drawSubChart(122, '血液胰島素水平', 'I', [[0, 0.14], [0.25, 0.38], [0.55, 0.18], [1, 0.14]], [[0, 0.22], [0.45, 0.92], [1, 0.72]]);
+    }
+
+    // Legend at very bottom
+    ctx.fillStyle = '#22d3ee';
+    ctx.fillRect(14, 131, 14, 2);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '8px sans-serif';
+    ctx.fillText('健康人士', 32, 134);
+
+    ctx.fillStyle = '#fb7185';
+    ctx.fillRect(110, 131, 14, 2);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText('患者 (虛線)', 128, 134);
+  }
+
+  /* ---- RENDERING: OVERWORLD, BATTLE & FX ---- */
+  spawnBattleParticles(x, y, color, count) {
+    if (!this.battle) return;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 1.2 + Math.random() * 4.5;
+      this.battle.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        size: 3 + Math.random() * 5,
+        color,
+        life: 0.4 + Math.random() * 0.45
+      });
+    }
+  }
+
+  renderOverworld() {
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    const waveFrame = Math.floor(this.animTime * 2.5) % 2;
+
+    // 1. Draw Map Tiles
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        const ch = MAP_LAYOUT[r][c];
+        const x = c * this.tileSize;
+        const y = r * this.tileSize;
+
+        // Zone floor tint
+        const isZone1 = c < 11 && r < 8;
+        const isZone2 = c >= 13 && r < 8;
+        const isZone3 = c < 11 && r >= 9;
+        const isZone4 = c >= 13 && r >= 9;
+
+        // Base floor
+        const checker = (r + c) % 2 === 0;
+        if (isZone1) ctx.fillStyle = checker ? '#1b2b36' : '#16242e';
+        else if (isZone2) ctx.fillStyle = checker ? '#2b1c20' : '#22161a';
+        else if (isZone3) ctx.fillStyle = checker ? '#2b2416' : '#221c11';
+        else if (isZone4) ctx.fillStyle = checker ? '#1d152b' : '#171022';
+        else ctx.fillStyle = checker ? '#262233' : '#201c2b';
+        ctx.fillRect(x, y, 32, 32);
+
+        // Subtle stone grid border
+        ctx.fillStyle = 'rgba(255,255,255,0.03)';
+        ctx.fillRect(x, y, 32, 1);
+        ctx.fillRect(x, y, 1, 32);
+
+        if (ch === '#') {
+          ctx.fillStyle = isZone4 ? '#34254d' : (isZone2 ? '#44282b' : '#3a344a');
+          ctx.fillRect(x, y, 32, 32);
+          ctx.fillStyle = isZone4 ? '#4d3770' : '#534b69';
+          ctx.fillRect(x + 2, y + 2, 28, 6);
+          ctx.fillStyle = '#181422';
+          ctx.fillRect(x, y + 15, 32, 2);
+          ctx.fillRect(x + 15, y, 2, 16);
+          ctx.fillRect(x + 7, y + 16, 2, 16);
+        } else if (ch === 'W') {
+          ctx.fillStyle = '#0ea5e9';
+          ctx.fillRect(x, y, 32, 32);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(x + (waveFrame ? 4 : 10), y + 8, 12, 3);
+          ctx.fillRect(x + (waveFrame ? 14 : 6), y + 22, 10, 3);
+        } else if (ch === 'L') {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(x, y, 32, 32);
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(x + (waveFrame ? 6 : 12), y + 7, 10, 5);
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(x + (waveFrame ? 16 : 8), y + 20, 6, 4);
+        } else if (ch === 'I') {
+          ctx.fillStyle = '#083344';
+          ctx.fillRect(x, y, 32, 32);
+          ctx.fillStyle = '#67e8f9';
+          ctx.fillRect(x + 8, y + 4, 16, 24);
+          ctx.fillStyle = '#cffafe';
+          ctx.fillRect(x + 11, y + 6, 5, 16);
+        } else if (ch === 'P') {
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(x + 4, y + 2, 24, 28);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(x + 8, y + 6, 16, 20);
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(x + 13, y + 11, 6, 10);
+        } else if (ch === 'D') {
+          ctx.fillStyle = '#2e1065';
+          ctx.fillRect(x, y, 32, 32);
+          ctx.fillStyle = '#581c87';
+          ctx.fillRect(x + 2, y + 2, 28, 28);
+          ctx.fillStyle = '#a855f7';
+          ctx.fillRect(x + 12, y + 12, 8, 8);
+        } else if (ch === 'A') {
+          // Central Set-Point Altar
+          const clearedCount = this.stats.zonesCleared.filter(Boolean).length;
+          ctx.fillStyle = '#473e5c';
+          ctx.fillRect(x + 2, y + 2, 28, 28);
+          ctx.fillStyle = clearedCount === 4 ? '#34d399' : '#22d3ee';
+          const pulse = Math.sin(this.animTime * 4) * 2;
+          ctx.fillRect(x + 8, y + 8 + pulse, 16, 16);
+          ctx.fillStyle = '#ffd15c';
+          ctx.fillRect(x + 12, y + 12 + pulse, 8, 8);
+        }
+      }
+    }
+
+    // 2. Draw Chests
+    for (const c of this.chests) {
+      ctx.fillStyle = c.opened ? '#785a28' : '#d97706';
+      ctx.fillRect(c.x + 5, c.y + 8, 22, 18);
+      ctx.fillStyle = '#ffd15c';
+      ctx.fillRect(c.x + 5, c.y + 8, 22, 4);
+      ctx.fillRect(c.x + 14, c.y + 14, 4, 5);
+    }
+
+    // 3. Draw NPCs
+    for (const n of this.npcs) {
+      const bob = Math.sin(this.animTime * 3) * 1.5;
+      drawPixelSprite(ctx, SPRITES[n.sprite], n.x + 4, n.y + 2 + bob, 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillRect(n.x - 10, n.y - 12, 52, 11);
+      ctx.fillStyle = '#67e8f9';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(n.name, n.x + 16, n.y - 4);
+    }
+
+    // 4. Draw Alive Monsters
+    for (const m of this.monsters) {
+      if (!m.alive) continue;
+      const bob = Math.sin(this.animTime * 4 + m.zone) * 2;
+      drawPixelSprite(ctx, SPRITES[m.sprite], m.x + 2, m.y + 2 + bob, 2.3, m.dir < 0, m.overrides);
+      ctx.fillStyle = 'rgba(15, 10, 20, 0.78)';
+      ctx.fillRect(m.x - 24, m.y - 14, 80, 12);
+      ctx.fillStyle = '#fda4af';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(m.name, m.x + 16, m.y - 5);
+    }
+
+    // 5. Draw Knight (Player)
+    let pSprite = SPRITES.knightDown;
+    let flip = false;
+    const walkFrame = Math.floor(this.animTime * 8) % 2 === 0;
+    if (this.player.dir === 'up') pSprite = SPRITES.knightUp;
+    else if (this.player.dir === 'left') { pSprite = SPRITES.knightSide; flip = true; }
+    else if (this.player.dir === 'right') { pSprite = SPRITES.knightSide; flip = false; }
+    else pSprite = (this.player.moving && walkFrame) ? SPRITES.knightDownWalk : SPRITES.knightDown;
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(this.player.x + 3, this.player.y + 22, 18, 4);
+    drawPixelSprite(ctx, pSprite, this.player.x, this.player.y - 2, 2, flip);
+
+    // 6. Floating Interaction Bubble
+    const near = this.findNearestInteractable();
+    if (near && this.state === 'EXPLORE') {
+      const tx = near.obj.x + 16;
+      const ty = near.obj.y - 22 + Math.sin(this.animTime * 6) * 2;
+      ctx.fillStyle = '#ffd15c';
+      ctx.fillRect(tx - 38, ty - 11, 76, 14);
+      ctx.fillStyle = '#181004';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      const txt = near.kind === 'monster' ? '[Space] 挑戰!' : (near.kind === 'npc' ? '[Space] 對話' : '[Space] 開寶箱');
+      ctx.fillText(txt, tx, ty - 1);
+    }
+    ctx.textAlign = 'left';
+  }
+
+  renderBattle(dt) {
+    const ctx = this.bCtx;
+    const b = this.battle;
+    if (!b) return;
+
+    // Decay animations
+    b.playerOffsetX *= 0.86;
+    b.bossOffsetX *= 0.86;
+    b.playerFlash = Math.max(0, b.playerFlash - dt);
+    b.bossFlash = Math.max(0, b.bossFlash - dt);
+    b.shake = Math.max(0, b.shake - dt * 32);
+    b.slashArc = Math.max(0, b.slashArc - dt);
+
+    ctx.save();
+    if (b.shake > 0.3) {
+      ctx.translate((Math.random() - 0.5) * b.shake, (Math.random() - 0.5) * b.shake);
+    }
+
+    // Arena background themed by zone
+    const bgColors = [
+      ['#0c2438', '#081726'],
+      ['#2d131a', '#160a10'],
+      ['#29200d', '#141007'],
+      ['#1e1033', '#0d0718']
+    ];
+    const [topC, botC] = bgColors[b.monster.zone];
+    const grad = ctx.createLinearGradient(0, 0, 0, 175);
+    grad.addColorStop(0, topC);
+    grad.addColorStop(1, botC);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 740, 175);
+
+    // Arena floor tiles
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(0, 128, 740, 47);
+    ctx.fillStyle = 'rgba(255,209,92,0.22)';
+    ctx.fillRect(0, 128, 740, 2);
+
+    // Draw Knight (left)
+    const kx = 140 + b.playerOffsetX;
+    const ky = 68 + Math.sin(this.animTime * 4) * 2;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(kx + 8, 134, 52, 9);
+    drawPixelSprite(ctx, SPRITES.knightSide, kx, ky, 5.5, false, null, b.playerFlash > 0 && Math.floor(b.playerFlash * 25) % 2 === 0);
+
+    // Draw Boss (right) unless exploded
+    if (!b.exploding) {
+      const bx = 505 + b.bossOffsetX;
+      const by = 52 + Math.sin(this.animTime * 3.5) * 3;
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillRect(bx + 10, 134, 68, 10);
+      drawPixelSprite(
+        ctx,
+        SPRITES[b.monster.sprite],
+        bx,
+        by,
+        7,
+        true,
+        b.monster.overrides,
+        b.bossFlash > 0 && Math.floor(b.bossFlash * 25) % 2 === 0
+      );
+    }
+
+    // Sword slash arc effect
+    if (b.slashArc > 0) {
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(545, 95, 48, -Math.PI * 0.7, Math.PI * 0.4);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(545, 95, 44, -Math.PI * 0.65, Math.PI * 0.35);
+      ctx.stroke();
+    }
+
+    // Battle particles
+    for (let i = b.particles.length - 1; i >= 0; i--) {
+      const p = b.particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.08;
+      p.life -= dt;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+      if (p.life <= 0) b.particles.splice(i, 1);
+    }
+
+    ctx.restore();
+  }
+
+  renderVictoryFx() {
+    const ctx = this.fxCtx;
+    ctx.clearRect(0, 0, this.fxCanvas.width, this.fxCanvas.height);
+    for (const p of this.victoryParticles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.y > 550) {
+        p.y = -10;
+        p.x = Math.random() * 768;
+      }
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+    }
+  }
+
+  loop(timestamp) {
+    if (!this.lastTime) this.lastTime = timestamp;
+    const dt = Math.min(0.05, (timestamp - this.lastTime) / 1000);
+    this.lastTime = timestamp;
+    this.animTime += dt;
+
+    if (this.state === 'EXPLORE') {
+      this.updateExplore(dt);
+    }
+    this.renderOverworld();
+
+    if (this.state === 'BATTLE') {
+      this.renderBattle(dt);
+    }
+    if (this.state === 'VICTORY') {
+      this.renderVictoryFx();
+    }
+
+    requestAnimationFrame(this.loop);
+  }
+}
+
+const game = new HomeostasisRPG();
+</script>
+</body>
+</html>
